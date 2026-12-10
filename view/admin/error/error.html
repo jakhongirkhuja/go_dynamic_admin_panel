@@ -1,0 +1,9 @@
+{{ define "content" }}
+<section style="padding: 24px 0;">
+    <h1>{{ .StatusCode }} — {{ .StatusText }}</h1>
+    {{ if .Error }}
+    <p>{{ .Error }}</p>
+    {{ end }}
+    <a href="/admin/posts">Back to Posts</a>
+</section>
+{{ end }}

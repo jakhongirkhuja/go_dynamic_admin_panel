@@ -1,0 +1,25 @@
+{{ define "front/layouts/app" }}
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8">
+    <title>{{ .title }}</title>
+    <link rel="icon" type="image/x-icon" href="/public/favicon.ico">
+</head>
+
+<body>
+
+    {{ template "front/components/header" . }}
+
+    <main style="padding: 20px;">
+
+        {{ template "content" . }}
+    </main>
+
+    {{ template "front/components/footer" . }}
+
+</body>
+
+</html>
+{{ end }}

@@ -1,0 +1,11 @@
+{{ define "content" }}
+<h1>{{ .post.Title }}</h1>
+<p>{{ .post.Body }}</p>
+
+<hr>
+<a href="/admin/posts">Back to List</a> |
+<a href="/admin/posts/{{ .post.ID }}/edit">Edit</a>
+<form action="/admin/posts/{{ .post.ID }}/delete" method="POST" style="display:inline; margin-left: 8px;">
+    <button type="submit" onclick="return confirm('Delete this post?')">Delete</button>
+</form>
+{{ end }}
