@@ -11,7 +11,7 @@ func registerAdminRoutes(r *gin.Engine) {
 	r.Use(middleware.ErrorHandler())
 	admin := r.Group("/admin")
 	{
-
+		admin.GET("/", controller.Dashboard)
 		admin.GET("/users", controller.GetUsers)
 		admin.PATCH("/users/:id/role", controller.AssignRole)
 

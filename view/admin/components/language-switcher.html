@@ -1,0 +1,25 @@
+{{ define "admin/components/language-switcher" }}
+<form method="POST" action="{{ .routes.admin_locale }}" class="admin-language-switcher dropdown mb-0">
+    {{ if .csrf_token }}
+    <input type="hidden" name="csrf_token" value="{{ .csrf_token }}">
+    {{ end }}
+    <button type="button" id="admin-language" class="btn dropdown-toggle admin-language-toggle" data-toggle="dropdown"
+        data-display="static" aria-haspopup="true" aria-expanded="false" aria-label="{{ .labels.language }}">
+        <i class="feather icon-globe" aria-hidden="true"></i>
+        <span>{{ .current_lang_label }}</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-right admin-language-menu" aria-labelledby="admin-language">
+        {{ $currentLang := .lang }}
+        {{ range .languages }}
+        <button type="submit" name="locale" value="{{ .Code }}"
+            class="dropdown-item {{ if eq $currentLang .Code }}active{{ end }}" {{ if eq $currentLang .Code
+            }}aria-current="true" {{ end }}>{{ .Label }}</button>
+        {{ end }}
+    </div>
+    <noscript>
+        {{ range .languages }}
+        <button type="submit" name="locale" value="{{ .Code }}" class="btn btn-sm">{{ .Label }}</button>
+        {{ end }}
+    </noscript>
+</form>
+{{ end }}

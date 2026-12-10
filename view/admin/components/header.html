@@ -1,8 +1,58 @@
 {{ define "admin/components/header" }}
-<header style="padding: 15px; background: #222; color: #fff;">
-    <nav>
-        <a href="/" style="color: #fff; margin-right: 15px;">Главная</a>
-        <a href="/admin/users" style="color: #fff;">Админка</a>
-    </nav>
-</header>
+<!-- BEGIN: Header-->
+<nav class="header-navbar navbar-expand-lg navbar navbar-with-menu floating-nav navbar-light navbar-shadow">
+    <div class="navbar-wrapper">
+        <div class="navbar-container content">
+            <div class="navbar-collapse" id="navbar-mobile">
+                <div class="mr-auto float-left bookmark-wrapper d-flex align-items-center">
+                    <ul class="nav navbar-nav">
+                        <style>
+                            .gap-custom-1 {
+                                gap: 5px;
+                            }
+                        </style>
+                        <li class="nav-item mobile-menu d-xl-none mr-auto"><a
+                                class="nav-link nav-menu-main menu-toggle hidden-xs" href="#"><i
+                                    class="ficon feather icon-menu"></i></a></li>
+                        <li class="nav-item mr-auto"><a
+                                class="nav-link nav-menu-main update_header_menu d-flex align-items-center gap-custom-1"
+                                href="{{ .routes.admin_settings }}"><i class="ficon feather icon-settings"></i> {{
+                                .labels.site_settings }}</a></li>
+                        <li class="nav-item mr-auto"><a
+                                class="nav-link nav-menu-main update_header_menu d-flex align-items-center gap-custom-1"
+                                target="_blank" href="{{ .routes.home }}"><i
+                                    class="ficon feather icon-external-link"></i> {{ .labels.go_to_site }} </a></li>
+                    </ul>
+                </div>
+                <ul class="nav navbar-nav float-right admin-navbar-account">
+                    <li class="nav-item d-flex align-items-center mr-1">
+                        {{ template "admin/components/language-switcher" . }}
+                    </li>
+
+                    <!-- <li class="nav-item d-none d-lg-block"><a class="nav-link nav-link-expand"><i class="ficon feather icon-maximize"></i></a></li> -->
+
+                    <li class="dropdown dropdown-user nav-item">
+                        <a class="dropdown-toggle nav-link dropdown-user-link" href="#" data-toggle="dropdown">
+                            {{ if .user }}
+                            <div class="user-nav d-sm-flex d-none">
+                                <span class="user-name text-bold-600">{{ .user.Name }}</span>
+                                <span class="user-status">{{ if .user.Active }}{{ .labels.active }}{{ else }}{{
+                                    .labels.inactive }}{{ end }}</span>
+                            </div>
+                            {{ end }}
+                            <span><img class="round"
+                                    src="/public/assets/admin/app-assets/images/portrait/small/icon.png"
+                                    alt="{{ .labels.avatar }}" height="40" width="40"></span>
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right">
+                            <a class="dropdown-item" href="{{ .routes.logout }}"><i class="feather icon-power "></i>
+                                {{ .labels.logout }}</a>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</nav>
+<!-- END: Header-->
 {{ end }}

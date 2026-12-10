@@ -1,17 +1,17 @@
-{{ define "admin/pages/index.html" }}
+{{ define "admin/pages/dashboard" }}
 {{ template "admin/layouts/app" . }}
 {{ end }}
 
 {{ define "content" }}
-<h1>Последние новости</h1>
+<div class="app-content content vh-100">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+        </div>
+        <div class="content-body">
 
-{{ range .posts }}
-<article style="border-bottom: 1px solid #ddd; padding: 15px 0;">
-    <h2>{{ .Title }}</h2>
-    <small style="color: gray;">{{ .Date }}</small>
-    <p>{{ .Summary }}</p>
-</article>
-{{ else }}
-<p>Постов пока нет.</p>
-{{ end }}
+        </div>
+    </div>
+</div>
 {{ end }}

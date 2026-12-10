@@ -1,0 +1,821 @@
+/*================================================================================
+	Item Name: Vuexy - Vuejs, HTML & Laravel Admin Dashboard Template
+	Version: 2.0
+	Author: PIXINVENT
+	Author URL: http://www.themeforest.net/user/pixinvent
+================================================================================
+
+NOTE:
+------
+PLACE HERE YOUR OWN SCSS CODES AND IF NEEDED, OVERRIDE THE STYLES FROM THE OTHER STYLESHEETS.
+WE WILL RELEASE FUTURE UPDATES SO IN ORDER TO NOT OVERWRITE YOUR STYLES IT'S BETTER LIKE THIS.  */
+.tippy-popper {
+    display: none;
+}
+
+.action-col {
+    width: 120px;
+    /* adjust as needed */
+    white-space: nowrap;
+}
+
+/* First columns take remaining space and shrink if needed */
+table th,
+table td {
+    white-space: nowrap;
+}
+
+.fx {
+    display: flex;
+
+}
+
+.fx.align-items-center {
+    align-items: center;
+}
+
+.size_small {
+    width: 16px;
+    height: auto;
+}
+
+.sort_submit {
+    gap: 5px;
+}
+
+.sort_submit input {
+    width: 50px;
+    text-align: center;
+}
+
+.sort_submit button {
+    padding: 0;
+    width: 40px;
+}
+
+.sort_submit button i {
+    padding: 10px;
+    font-size: 14px;
+}
+
+.media-header .progress {
+    position: relative;
+    width: 100%;
+    height: 30px;
+    margin-bottom: 15px;
+    justify-content: center;
+    align-items: center;
+}
+
+.fileinput-button input {
+    margin: 0px;
+    opacity: 0;
+    position: absolute;
+    top: 0px;
+    left: 0;
+    height: 100%;
+    right: 0;
+    width: 100%;
+}
+
+.fileinput-button {
+    position: relative;
+}
+
+.percent {
+    position: absolute;
+}
+
+.progress-info.progress-striped .bar,
+.progress-striped .bar-info {
+    background-color: #5bc0de;
+    background-image: -webkit-gradient(linear, 0 100%, 100% 0, color-stop(0.25, rgba(255, 255, 255, 0.15)), color-stop(0.25, transparent), color-stop(0.5, transparent), color-stop(0.5, rgba(255, 255, 255, 0.15)), color-stop(0.75, rgba(255, 255, 255, 0.15)), color-stop(0.75, transparent), to(transparent));
+    background-image: -webkit-linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    background-image: -moz-linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    background-image: -o-linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    background-image: linear-gradient(45deg, rgba(255, 255, 255, 0.15) 25%, transparent 25%, transparent 50%, rgba(255, 255, 255, 0.15) 50%, rgba(255, 255, 255, 0.15) 75%, transparent 75%, transparent);
+    height: 30px;
+}
+
+.media-block .thumb {
+    width: 180px;
+    height: 220px;
+    float: left;
+}
+
+.media-block .thumbnail {
+    width: 180px;
+    height: 180px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 46px;
+    padding: 4px;
+    border: 1px solid #ddd;
+    -webkit-border-radius: 4px;
+    -moz-border-radius: 4px;
+    border-radius: 4px;
+    -webkit-box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+    -moz-box-shadow: 0 1px 3px rgba(0, 0, 0, 0.055);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 6%);
+    -webkit-transition: all .2s ease-in-out;
+    -moz-transition: all .2s ease-in-out;
+    -o-transition: all .2s ease-in-out;
+    transition: all .2s ease-in-out;
+}
+
+.media-block .thumbnails > li {
+    margin: 0 13px 10px 0;
+    position: relative;
+}
+
+.media-block input[type="checkbox"] {
+    display: none;
+}
+
+.media-block .btn-group {
+    width: 100%;
+    display: flex;
+    justify-content: center;
+}
+
+.media-block input[type="checkbox"] + label span {
+    display: inline-block;
+    width: 19px;
+    height: 19px;
+    margin: -1px 4px 0 0;
+    vertical-align: middle;
+    /*background: url(../img/check_radio_sheet.png) left top no-repeat;*/
+    cursor: pointer;
+    position: relative;
+    z-index: 1;
+}
+
+.media-block input[type="checkbox"]:checked + label span {
+    /*background: url(../img/check_radio_sheet.png) -19px top no-repeat;*/
+}
+
+.media-block .check {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 5px !important;
+}
+
+.media-block .btn {
+    font-size: 16px;
+    flex: 0;
+    padding: 7px 15px;
+}
+
+.media-block .toolbar {}
+
+.media-block .thumb:hover .toolbar {
+    display: block;
+}
+
+.media-block .thumbnail > img {
+    display: block;
+    max-width: 100%;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+.center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.media-block .check {
+    position: absolute;
+    top: 0;
+    right: 0;
+    padding: 5px !important;
+}
+
+.media-block .check input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+    height: 0;
+    width: 0;
+}
+
+.media-block .check label {
+    cursor: pointer;
+    position: relative;
+    padding-left: 25px;
+    display: inline-block;
+    margin: 0;
+}
+
+.media-block .check label span {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 18px;
+    height: 18px;
+    border: 2px solid #ccc;
+    background: white;
+    border-radius: 3px;
+}
+
+.media-block .check input[type="checkbox"]:checked + label span {
+    background: #28a745;
+    border-color: #28a745;
+}
+
+.media-block .check input[type="checkbox"]:checked + label span:after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 2px;
+    width: 10px;
+    height: 10px;
+    border: solid white;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+}
+
+.reload {
+    width: 40px;
+    display: inline-flex;
+    text-align: center;
+    background: #4a51dd;
+    height: 40px;
+    cursor: pointer;
+    justify-content: center;
+    align-items: center;
+    color: #fff;
+    text-decoration: none;
+}
+
+.captcha {
+    text-align: center;
+    margin-bottom: 1rem;
+}
+
+
+.menu {
+    padding: 0;
+    position: relative;
+    width: 100%;
+
+}
+
+.menu * {
+    transition: 0.3s all ease;
+    user-select: none;
+    list-style: none;
+}
+
+.menu__left {
+    display: flex;
+    align-items: center;
+}
+
+.menu__item.active > .menu__bottom {
+    display: flex;
+    border-left-color: black;
+    border-bottom-color: black;
+    margin-bottom: 4px;
+}
+
+.menu__top {
+    background: #f2f2f2;
+    padding: 12px 8px;
+    border-radius: 4px;
+    margin-bottom: 4px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.menu__top .menu__actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.menu__top .menu__actions .btn {
+    font-size: 16px;
+}
+
+.menu__top:hover {
+    background: #dcdcdc;
+}
+
+.menu__bottom {
+    flex-direction: column;
+    margin-top: 0;
+    border: 1px solid transparent;
+    border-top: none;
+    border-right: none;
+    overflow: hidden;
+}
+
+.menu__bottom > li:not(:has(.menu__item)) {
+    background: #f2f2f2;
+    border-radius: 3px;
+    gap: 0px;
+    margin-bottom: 4px;
+}
+
+.menu__bottom > li:not(:has(.menu__item)):hover {
+    background: #dcdcdc;
+}
+
+.menu__bottom li {
+    list-style-type: none;
+    padding: 0;
+    line-height: 20px;
+    font-size: 16px;
+    gap: 4px;
+}
+
+.menu__toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    margin-right: 6px;
+    font-weight: bold;
+    border: 1px solid #aaa;
+    border-radius: 3px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.menu__item.active > .menu__top .menu__toggle {
+    content: "−";
+}
+
+.drop-zone {
+    border: 1px dashed transparent;
+
+}
+
+.drop-zone.dragover {
+    border-color: #4caf50;
+    cursor: pointer;
+    background: #f0fff4;
+}
+
+.navbar-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.navbar-brand {
+    margin: 0 !important;
+    width: 100%;
+    margin: 0;
+    padding: 26px;
+    height: auto;
+    background: url("../../app-assets/images/logo/vuexy-logo.png") no-repeat;
+    background-size: contain;
+    background-position: center center;
+}
+
+.menu__title {
+    font-weight: 400;
+    font-size: 15px;
+}
+
+/* Original upload modal sizing. */
+:is(#myModal, #deleteImageModal, #deleteImageSelectionsModal).show .modal-dialog {
+    height: 100vh;
+}
+
+
+.note-editor :is(#myModal, #deleteImageModal, #deleteImageSelectionsModal).show .modal-dialog {
+    height: auto;
+}
+
+:is(#myModal, #deleteImageModal, #deleteImageSelectionsModal) .modal-content {
+    height: 90vh;
+}
+
+:is(#myModal, #deleteImageModal, #deleteImageSelectionsModal) .modal-content.small {
+    height: initial;
+}
+
+:is(#myModal, #deleteImageModal, #deleteImageSelectionsModal).show .modal-dialog .media-block {
+    /* height: 100%;
+    overflow-y: auto;*/
+}
+
+/* Shared admin controls. Keep rich-text editor toolbars and compact table actions independent. */
+:root {
+    --admin-border: #d8dbe2;
+    --admin-ink: #2c2c34;
+    --admin-muted: #626773;
+    --admin-accent: #7367f0;
+    --admin-radius: 6px;
+    --admin-control-height: 40px;
+    --admin-font-small: 13px;
+    --admin-font-body: 14px;
+    --admin-font-section: 16px;
+    --admin-font-dialog: 18px;
+    --admin-font-title: 24px;
+}
+
+.content-body form label:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.custom-control-label):not(.fileinput-button),
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) label:not(.custom-control-label):not(.fileinput-button) {
+    font-size: var(--admin-font-body);
+    font-weight: 500;
+    line-height: 1.5;
+    margin-bottom: 8px;
+    color: var(--admin-ink);
+}
+
+.content-body .form-group { margin-bottom: 16px; }
+
+.content-body .form-control,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .form-control {
+    min-height: var(--admin-control-height);
+    border-color: var(--admin-border);
+    border-radius: var(--admin-radius);
+    font-size: var(--admin-font-body);
+    line-height: 1.5;
+}
+
+.content-body textarea.form-control,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) textarea.form-control {
+    height: auto;
+    min-height: 112px;
+    resize: vertical;
+}
+
+.content-body .form-control:focus,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .form-control:focus {
+    border-color: var(--admin-accent);
+    box-shadow: 0 0 0 3px rgb(115 103 240 / 15%);
+}
+
+.content-body .form-control:disabled,
+.content-body .form-control[readonly],
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .form-control:disabled,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .form-control[readonly] {
+    background-color: #f3f4f6;
+    color: var(--admin-muted);
+}
+
+.content-body .form-control.is-invalid,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .form-control.is-invalid { border-color: #c43d4b; }
+
+.content-body .select2-container { max-width: 100%; }
+.content-body .select2-container .select2-selection {
+    min-height: var(--admin-control-height);
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+}
+.content-body .select2-container .select2-selection--single .select2-selection__rendered {
+    line-height: 38px;
+}
+.content-body .select2-container .select2-selection--single .select2-selection__arrow {
+    height: 38px;
+}
+.content-body .select2-container--focus .select2-selection,
+.content-body .select2-container--open .select2-selection {
+    border-color: var(--admin-accent);
+}
+
+/* Content-sized confirmations; long dialogs scroll without losing their actions. */
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-dialog { margin: 24px auto; padding: 0 12px; }
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-dialog > form { width: 100%; min-width: 0; }
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-content {
+    height: auto;
+    max-height: calc(100vh - 48px);
+    max-height: calc(100dvh - 48px);
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    overflow: hidden;
+    color: var(--admin-ink);
+    font-size: var(--admin-font-body);
+}
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-header,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-footer {
+    flex-shrink: 0;
+    padding: 16px 20px;
+    border-color: var(--admin-border);
+}
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-header {
+    align-items: center;
+    background: #fff;
+}
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-title {
+    font-size: var(--admin-font-dialog);
+    font-weight: 600;
+    line-height: 1.4;
+}
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-header .close {
+    position: static;
+    margin: -8px -8px -8px auto;
+    padding: 8px;
+    width: 36px;
+    height: 36px;
+    border-radius: var(--admin-radius);
+    transform: none;
+    color: var(--admin-muted);
+    background: transparent;
+    opacity: 1;
+    box-shadow: none;
+}
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-body {
+    min-height: 0;
+    padding: 20px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    overflow-wrap: anywhere;
+}
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-footer { gap: 8px; }
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-footer > * { margin: 0; }
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-footer .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) { min-height: var(--admin-control-height); }
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):focus-visible,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .close:focus-visible,
+.content-body button:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 3px;
+}
+
+.password_block .form-control { padding-right: 80px; }
+.password_block button {
+    border: 0;
+    background: transparent;
+    color: var(--admin-muted);
+}
+
+@media (max-width: 575.98px) {
+    .modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-dialog { margin: 12px auto; padding: 0 8px; }
+    .modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-content { max-height: calc(100vh - 24px); max-height: calc(100dvh - 24px); }
+    .modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-header, .modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-body, .modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .modal-footer { padding: 16px; }
+}
+
+.nav-link {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+}
+
+.fileinput-button:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):focus-within {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 3px;
+}
+
+/* Menu configuration: two comfortable columns, with independent toggle labels. */
+.menu-settings { max-width: 1184px; margin: 0 auto; }
+.menu-settings .breadcrumb { padding-left: 0; flex-wrap: wrap; }
+.menu-settings-heading, .menu-settings-list-heading, .menu-field-heading, .menu-settings-actions {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px 24px;
+}
+.menu-settings-heading { margin: 8px 0 36px; align-items: flex-start; }
+.menu-settings-heading > div { flex: 1 1 320px; min-width: 0; }
+.menu-settings-heading h1 { margin: 0 0 12px; font-size: var(--admin-font-title); font-weight: 600; line-height: 1.35; }
+.menu-settings-heading p { margin: 0; max-width: 60ch; color: var(--admin-muted); line-height: 1.7; }
+.menu-settings-heading > .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) { flex: 0 1 auto; }
+.menu-settings-list-heading { margin-bottom: 20px; align-items: baseline; }
+.menu-settings-list-heading h2 { margin: 0; font-size: var(--admin-font-section); font-weight: 600; line-height: 1.5; }
+.menu-settings-list-heading h2 span {
+    display: inline-block; margin-left: 8px; padding: 2px 8px; border-radius: 4px;
+    background: #e8eaef; color: var(--admin-muted); font-size: var(--admin-font-small); font-variant-numeric: tabular-nums;
+}
+.menu-settings-list-heading > span { color: var(--admin-muted); font-size: var(--admin-font-small); line-height: 1.6; }
+.menu-settings #menu-settings-form { container: menu-editor / inline-size; }
+.menu-settings .menu-field {
+    padding: 28px 32px 32px; margin-bottom: 24px; background: #fff;
+    border: 1px solid var(--admin-border); border-radius: 8px;
+}
+.menu-field-heading { margin-bottom: 28px; align-items: flex-start; }
+.menu-field-heading h3 { flex: 1 1 200px; min-width: 0; margin: 4px 0; font-size: var(--admin-font-section); font-weight: 600; line-height: 1.55; }
+.menu-field-heading .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) { flex: 0 1 auto; }
+/* Two equal columns: 100% minus one 28px gutter. Stack by available editor width. */
+.menu-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+.menu-field-control { min-width: 0; }
+.menu-settings label { display: block; white-space: normal; line-height: 1.6; }
+.menu-settings .content-body form .menu-field-control > label, .menu-settings .content-body form .menu-field-extra > label { margin-bottom: 10px; }
+.menu-settings .form-control { width: 100%; min-width: 0; min-height: 44px; }
+.menu-settings select.form-control { height: 44px; padding-right: 32px; text-overflow: ellipsis; }
+.menu-field-extra { margin-top: 28px; }
+.menu-settings [hidden] { display: none !important; }
+.menu-field-flags {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 28px;
+    margin-top: 28px; padding-top: 24px; border-top: 1px solid #eceef2;
+}
+.menu-field-toggle { display: flex; align-items: flex-start; gap: 12px; min-width: 0; }
+.menu-settings .content-body form .menu-field-toggle-label { flex: 1; min-width: 0; margin: 0; cursor: pointer; }
+.menu-field-toggle-input {
+    appearance: none; -webkit-appearance: none; position: relative; flex: 0 0 36px;
+    width: 36px; height: 22px; margin: 1px 0 0; border: 1px solid #aeb4c0;
+    border-radius: 12px; background: #e5e7eb; cursor: pointer;
+}
+.menu-field-toggle-input::after {
+    content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+    border-radius: 50%; background: #fff;
+}
+.menu-field-toggle-input:checked { background: var(--admin-accent); border-color: var(--admin-accent); }
+.menu-field-toggle-input:checked::after { transform: translateX(14px); }
+.menu-field-toggle-input:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 4px; }
+.menu-settings :is(h1, h2, h3, p, label, .invalid-feedback, .menu-settings-notice span, .menu-settings-save-hint) {
+    overflow-wrap: anywhere; white-space: normal;
+}
+.menu-settings .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) { max-width: 100%; white-space: normal; overflow-wrap: anywhere; line-height: 1.5; }
+.menu-settings .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) i { margin-right: 4px; }
+.menu-settings-actions {
+    position: sticky; bottom: 0; z-index: 10; padding: 20px 0; margin-top: 32px;
+    border-top: 1px solid var(--admin-border); background: #f8f8f8;
+}
+.menu-settings-actions > div { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 12px 20px; min-width: 0; }
+.menu-settings-save-hint { font-size: var(--admin-font-small); color: var(--admin-muted); line-height: 1.6; }
+.menu-settings-empty { padding: 48px 24px; text-align: center; border: 1px dashed var(--admin-border); border-radius: 8px; background: #fff; }
+.menu-settings-empty h2 { font-size: var(--admin-font-dialog); }
+.menu-settings-empty p { color: var(--admin-muted); line-height: 1.7; }
+.menu-settings-notice { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 16px 20px; background: #fff; border: 1px solid var(--admin-border); border-radius: 6px; }
+.menu-settings-notice span { flex: 1 1 240px; min-width: 0; line-height: 1.6; }
+@container menu-editor (max-width: 640px) {
+    .menu-field-grid, .menu-field-flags { grid-template-columns: minmax(0, 1fr); }
+    .menu-settings .menu-field { padding: 24px; }
+    .menu-settings-actions > div { flex: 1; }
+    .menu-settings-save-hint { display: none; }
+}
+@media (max-width: 575.98px) {
+    .menu-settings-heading { gap: 20px; margin-bottom: 28px; }
+    .menu-settings-heading > div { flex-basis: 100%; }
+    .menu-settings-list-heading { gap: 8px; }
+    .menu-settings .menu-field { padding: 24px 20px; }
+    .menu-field-grid, .menu-field-flags { grid-template-columns: minmax(0, 1fr); }
+    .menu-field-heading { gap: 12px; margin-bottom: 24px; }
+    .menu-field-heading h3 { flex-basis: 100%; }
+    .menu-settings-actions { align-items: stretch; gap: 12px; }
+    .menu-settings-actions > div { flex: 1; }
+    .menu-settings-actions .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) { padding: 12px 16px; }
+    .menu-settings-save-hint { display: none; }
+}
+@media (forced-colors: active) {
+    .menu-field-toggle-input { appearance: auto; }
+    .menu-field-toggle-input::after { display: none; }
+}
+
+/* Keep action text readable alongside 14px form labels. Editor toolbars keep their own scale. */
+.content-body .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.note-btn),
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.note-btn) {
+    font-family: inherit;
+    font-size: var(--admin-font-body);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: normal;
+}
+.content-body .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)).btn-sm:not(.note-btn),
+.content-body .btn-group-sm > .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.note-btn),
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)).btn-sm:not(.note-btn),
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .btn-group-sm > .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.note-btn) {
+    font-size: var(--admin-font-small);
+}
+.content-body .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)).btn-lg:not(.note-btn),
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)).btn-lg:not(.note-btn) {
+    font-size: var(--admin-font-section);
+}
+.content-body .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.note-btn) > i,
+.modal:not(#myModal):not(#deleteImageModal):not(#deleteImageSelectionsModal) .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.note-btn) > i {
+    font-size: 1em;
+    line-height: inherit;
+    vertical-align: baseline;
+}
+.menu-settings .content-body {
+    font-size: var(--admin-font-body);
+    line-height: 1.6;
+}
+.menu-settings .content-body form label,
+.menu-settings .content-body .form-control,
+.menu-settings-heading p,
+.menu-settings .menu-settings-notice {
+    font-size: var(--admin-font-body);
+}
+.menu-settings .invalid-feedback,
+.menu-settings .breadcrumb {
+    font-size: var(--admin-font-small);
+    line-height: 1.5;
+}
+.menu-settings .content-body .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)):not(.note-btn) {
+    padding: 10px 18px;
+    min-height: 42px;
+}
+.menu-settings .content-body .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)).btn-sm:not(.note-btn) {
+    padding: 7px 12px;
+    min-height: 34px;
+}
+.menu-settings-heading > .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) {
+    font-size: var(--admin-font-body);
+    font-weight: 500;
+    line-height: 1.4;
+    padding: 10px 18px;
+    min-height: 42px;
+}
+.menu-settings-heading > .btn:not(:where(#myModal *, #deleteImageModal *, #deleteImageSelectionsModal *)) > i { font-size: 1em; }
+
+/* Anchor the locale menu to its header trigger, independently of page height. */
+.header-navbar #navbar-mobile { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.header-navbar .admin-navbar-account { flex-direction: row; align-items: center; flex-shrink: 0; }
+.admin-language-switcher { position: relative; display: flex; align-items: center; }
+.header-navbar .admin-language-toggle {
+    display: inline-flex; align-items: center; gap: 8px; padding: 8px 12px;
+    min-height: 36px; border: 1px solid var(--admin-border); border-radius: var(--admin-radius);
+    font-size: var(--admin-font-body); font-weight: 500; line-height: 1.4; color: var(--admin-ink);
+    background: #fff; white-space: nowrap;
+}
+.admin-language-toggle > i { font-size: 14px; }
+.admin-language-toggle:focus-visible { outline: 2px solid var(--admin-accent); outline-offset: 3px; }
+.header-navbar .admin-language-menu {
+    position: absolute; top: calc(100% + 8px); right: 0; bottom: auto; left: auto;
+    margin: 0; min-width: max(100%, 160px); padding: 6px; z-index: 1000;
+}
+.header-navbar .admin-language-menu .dropdown-item {
+    display: block; width: 100%; box-sizing: border-box; text-align: left;
+    padding: 10px 12px; border-radius: 4px; font-size: var(--admin-font-body);
+    line-height: 1.5; white-space: normal;
+}
+.header-navbar .admin-language-menu .dropdown-item.active,
+.header-navbar .admin-language-menu .dropdown-item.active:hover,
+.header-navbar .admin-language-menu .dropdown-item.active:focus,
+.header-navbar .admin-language-menu .dropdown-item.active:active {
+    background-color: #5b50ca;
+    color: #fff;
+}
+.header-navbar .admin-language-menu .dropdown-item:focus-visible {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: -2px;
+}
+
+@media (max-width: 767.98px) {
+    .header-navbar #navbar-mobile > .bookmark-wrapper { min-width: 0; }
+    .header-navbar .bookmark-wrapper .update_header_menu { font-size: 0; gap: 0; }
+    .header-navbar .admin-navbar-account > .nav-item { margin-right: 8px !important; }
+    .header-navbar .admin-language-toggle { padding: 8px; }
+}
+.menu-settings-category, .menu-settings-subsection { margin-bottom: 28px; }
+.menu-settings-category { max-width: 640px; }
+.menu-settings .menu-field-relation-types { border: 0; padding: 0; margin: 0 0 20px; }
+.menu-settings .menu-field-relation-types legend {
+    width: auto; margin-bottom: 10px; font-size: var(--admin-font-body);
+    font-weight: 500; color: var(--admin-ink);
+}
+.menu-settings .menu-field-relation-types label {
+    display: inline-flex; align-items: center; gap: 8px; margin: 0 20px 8px 0;
+    font-size: var(--admin-font-body);
+}
+.menu-settings .menu-field-relation-types input { margin: 0; }
+
+/* Single parent category picker in menu create/edit. */
+.menu-parent-field { position: relative; }
+.menu-parent-field .select2-container { width: 100% !important; }
+.content-body .menu-parent-field .select2-selection--single {
+    height: 42px;
+    min-height: 42px;
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    background: #fff;
+}
+.content-body .menu-parent-field .select2-selection--single .select2-selection__rendered {
+    padding-left: 12px;
+    padding-right: 64px;
+    line-height: 40px;
+    font-size: var(--admin-font-body);
+    color: var(--admin-ink);
+}
+.content-body .menu-parent-field .select2-selection__placeholder { color: var(--admin-muted); }
+.content-body .menu-parent-field .select2-selection--single .select2-selection__arrow {
+    height: 40px;
+    width: 28px;
+    right: 6px;
+}
+.menu-parent-field .select2-selection__clear {
+    position: absolute;
+    right: 38px;
+    z-index: 1;
+    padding: 0 4px;
+    font-size: 20px;
+    line-height: 40px;
+    color: var(--admin-muted);
+}
+.menu-parent-field .select2-selection__clear:hover { color: var(--admin-ink); }
+.content-body .menu-parent-field .select2-container--focus .select2-selection,
+.content-body .menu-parent-field .select2-container--open .select2-selection {
+    border-color: var(--admin-accent);
+    box-shadow: 0 0 0 3px rgb(115 103 240 / 15%);
+}
+.menu-parent-field .select2-dropdown {
+    border: 1px solid var(--admin-border);
+    border-radius: var(--admin-radius);
+    box-shadow: 0 8px 18px rgb(30 30 50 / 10%);
+    font-size: var(--admin-font-body);
+}
+.menu-parent-field .select2-search__field {
+    min-height: 36px;
+    border-radius: 4px;
+    font-size: var(--admin-font-body);
+}
+.menu-parent-field .select2-results__option { padding: 9px 12px; }

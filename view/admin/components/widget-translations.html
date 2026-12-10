@@ -1,0 +1,70 @@
+{{ define "admin/components/widget-translations" }}
+<script data-messages="{{ .admin_messages_json }}">
+    (() => {
+        const messages = JSON.parse(document.currentScript.dataset.messages || '{}') || {};
+
+        const t = (key, values = {}) => {
+            let text = messages[key] || key;
+            Object.entries(values).forEach(([name, value]) => {
+                text = text.replace(':' + name, () => String(value));
+            });
+            return text;
+        };
+
+        // Summernote
+        const translate = value => {
+            if (typeof value === 'string') return t(value);
+            if (Array.isArray(value)) return value.map(translate);
+            if (value && typeof value === 'object') {
+                return Object.fromEntries(
+                    Object.entries(value).map(([key, item]) => [key, translate(item)])
+                );
+            }
+            return value;
+        };
+
+        if ($.summernote) {
+            $.summernote.lang.admin = translate($.summernote.lang['en-US']);
+        }
+
+        // Select2
+        if ($.fn.select2) {
+            $.fn.select2.defaults.set('language', {
+                errorLoading: () => t('The results could not be loaded.'),
+                inputTooLong: args => t('Please delete :count characters', { count: args.input.length - args.maximum }),
+                inputTooShort: args => t('Please enter :count more characters', { count: args.minimum - args.input.length }),
+                loadingMore: () => t('Loading more results…'),
+                maximumSelected: args => t('You can only select :count items', { count: args.maximum }),
+                noResults: () => t('No matches found'),
+                searching: () => t('Searching…'),
+            });
+        }
+
+        // Pickadate
+        if ($.fn.pickadate) {
+            const locale = document.documentElement.lang || undefined;
+
+            const months = width => Array.from({ length: 12 }, (_, index) =>
+                new Intl.DateTimeFormat(locale, { month: width }).format(new Date(2024, index, 1)));
+
+            // 7 January 2024 is a Sunday
+            const weekdays = width => Array.from({ length: 7 }, (_, index) =>
+                new Intl.DateTimeFormat(locale, { weekday: width }).format(new Date(2024, 0, 7 + index)));
+
+            $.extend($.fn.pickadate.defaults, {
+                monthsFull: months('long'),
+                monthsShort: months('short'),
+                weekdaysFull: weekdays('long'),
+                weekdaysShort: weekdays('short'),
+                today: t('Today'),
+                clear: t('Clear'),
+                close: t('Close'),
+                labelMonthNext: t('Next »'),
+                labelMonthPrev: t('« Previous'),
+                labelMonthSelect: t('Month'),
+                labelYearSelect: t('Year'),
+            });
+        }
+    })();
+</script>
+{{ end }}
