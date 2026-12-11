@@ -29,6 +29,10 @@ func Run() {
 	createRolePermissionsTable()
 	createPostTable()
 	createPostImagesTable()
-
+	createMenusTable()
+	createMenuImagesTable()
+	createMenuSettingsTable()
+	createLangsTable()
+	createSettingsTable()
 	log.Println("All migrations completed successfully!")
 }

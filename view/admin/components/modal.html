@@ -1,0 +1,167 @@
+{{ define "admin/components/modal" }}
+<link rel="stylesheet" href="/public/assets/admin/assets/css/media-modal.css">
+<input type="hidden" name="image_order" id="image_order">
+
+<div class="modal fade admin-upload-modal" id="myModal" tabindex="-1" role="dialog" aria-labelledby="myModalLabel"
+    aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="myModalLabel">Загрузки</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">×</span></button>
+            </div>
+            <div class="modal-body drop-zone" id="dropZone">
+                <div class="media-controls">
+                    <div class="media-header">
+                        <button type="button" class="btn btn-success" id="media-add"><i class="fa fa-plus"
+                                aria-hidden="true"></i><span>Добавить</span></button>
+                        <button type="button" class="btn btn-success delete_image" id="image-delete"><i
+                                class="fa fa-trash-o" aria-hidden="true"></i><span>Удалить все</span></button>
+                        <button type="button" class="btn btn-success delete_image_select" id="image-delete-btn"
+                            disabled><i class="fa fa-trash-o" aria-hidden="true"></i><span>Удалить
+                                выбранные</span></button>
+                        <span id="media-selection" class="media-selection"></span>
+                    </div>
+                    <p class="media-help">Add files or drop them here. Drag the move handle to reorder.</p>
+                    <p id="media-move-help" class="media-help sr-only">Use Alt + arrow keys to move this file.</p>
+                    <details class="media-limits">
+                        <summary>File types and limits</summary>
+                        <p>Allowed formats: {{ .MediaFormatsLabel }}. Maximum file size: {{ .MediaMaxLabel }}.</p>
+                        {{ if not .MediaEdit }}<p>You can add up to {{ .MediaMaxCount }} files before saving.</p>{{ end
+                        }}
+                    </details>
+                    <input id="file" type="file" name="images[]" hidden multiple accept="{{ .MediaAccept }}">
+                    <input type="hidden" id="main_image_input" name="main_image_input" value="{{ .MainImageID }}">
+                    <input name="category" type="hidden" value="{{ .Category }}">
+                    <input name="post_id" type="hidden" value="{{ .MediaID }}">
+                    <div id="progress-container" hidden>
+                        <div class="media-progress-heading"><span id="media-upload-label"></span><span
+                                id="inside">0%</span></div>
+                        <div class="media-progress-track" role="progressbar" aria-label="Upload progress"
+                            aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                            <div id="progress-bar"></div>
+                        </div>
+                    </div>
+                    <div id="media-error" class="media-error" role="alert" hidden></div>
+                    <button type="button" id="media-order-retry" class="media-retry" hidden>Retry saving order</button>
+                    <p id="media-status" class="media-status" role="status" aria-live="polite"></p>
+                </div>
+                <div class="media-scroll media-block" id="reset" aria-busy="false">
+                    <p id="media-empty" class="media-empty" {{ if .MediaImages }}hidden{{ end }}>No files yet. Add files
+                        or drop them here.</p>
+                    <ul class="thumbnails list-unstyled" id="media_list" aria-label="Загрузки">
+                        {{ range .MediaImages }}
+                        {{ template "admin/components/media-thumb" . }}
+                        {{ end }}
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <template id="media-thumb-template">{{ template "admin/components/media-thumb" false }}</template>
+    <script type="application/json"
+        id="media-config">{{ if .MediaConfig }}{{ .MediaConfig }}{{ else }}{}{{ end }}</script>
+</div>
+
+<div class="modal fade admin-upload-confirm" id="deleteImageModal" tabindex="-1" role="dialog" aria-modal="true"
+    aria-labelledby="deleteImageModalTitle" aria-describedby="deleteImageModalQuestion" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content small">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteImageModalTitle">Подтвердите удаление</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">×</span></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteImageModalQuestion"></p>
+                <p class="media-delete-notice"></p>
+                <div class="media-error" role="alert" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger media-confirm-delete">Удалить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade admin-upload-confirm" id="deleteImageSelectionsModal" tabindex="-1" role="dialog"
+    aria-modal="true" aria-labelledby="deleteImageSelectionsModalTitle"
+    aria-describedby="deleteImageSelectionsModalQuestion" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content small">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title" id="deleteImageSelectionsModalTitle">Подтвердите удаление</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span
+                        aria-hidden="true">×</span></button>
+            </div>
+            <div class="modal-body">
+                <p id="deleteImageSelectionsModalQuestion"></p>
+                <p class="media-delete-notice"></p>
+                <div class="media-error" role="alert" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
+                <button type="button" class="btn btn-danger media-confirm-delete">Удалить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function () {
+        var el = document.getElementById('media-config');
+        var config = JSON.parse(el.textContent);
+        // Handles MediaConfig passed from Go as a JSON string
+        if (typeof config === 'string') config = JSON.parse(config);
+
+        config.messages = Object.assign({
+            selected: 'Выбрано :selected из :total',
+            queued: ':name ожидает загрузки',
+            uploading: 'Загрузка :name',
+            processing: 'Обработка :name',
+            failed: 'Не удалось загрузить :name',
+            saved: 'Сохранено',
+            saving: 'Сохранение…',
+            complete: 'Загрузка завершена',
+            connectionError: 'Ошибка соединения. Повторите попытку.',
+            sessionError: 'Сессия истекла. Обновите страницу.',
+            uploadError: 'Не удалось загрузить :name',
+            orderError: 'Не удалось сохранить порядок.',
+            orderPendingError: 'Порядок ещё не сохранён. Повторите.',
+            mainError: 'Не удалось выбрать главное изображение.',
+            deleteError: 'Не удалось удалить файлы.',
+            deleteOne: 'Удалить :name?',
+            deleteSelected: 'Удалить выбранные файлы (:count)?',
+            deleteAll: 'Удалить все файлы (:count)?',
+            deleteNotice: 'Это действие нельзя отменить.',
+            unsavedNotice: 'Эти файлы ещё не сохранены.',
+            wait: 'Дождитесь окончания загрузки.',
+            waitChanges: 'Дождитесь сохранения изменений.'
+        }, config.messages);
+
+        // Fallbacks used only when Go does not send these values
+        config = Object.assign({
+            types: {
+                jpg: ['image/jpeg'],
+                jpeg: ['image/jpeg'],
+                png: ['image/png'],
+                gif: ['image/gif'],
+                webp: ['image/webp']
+            },
+            maxBytes: 5 * 1024 * 1024,
+            requestBytes: 20 * 1024 * 1024,
+            maxCount: 10
+        }, config);
+
+        if (config.edit && !config.uploadUrl) {
+            console.warn('media-config has no uploadUrl: check MediaConfig in Go', config);
+        }
+        el.textContent = JSON.stringify(config);
+    })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js" defer></script>
+<script type="module" src="/public/assets/admin/assets/js/media-modal.js"></script>
+{{ end }}

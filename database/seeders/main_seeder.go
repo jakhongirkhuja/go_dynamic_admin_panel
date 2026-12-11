@@ -9,6 +9,6 @@ func Run() {
 	seedUsers()
 	seedPosts()
 	seedPostImages()
-
+	seedLangs()
 	log.Println("All seeders completed successfully!")
 }

@@ -25,5 +25,18 @@ func registerAdminRoutes(r *gin.Engine) {
 			posts.POST("/:id/update", controller.UpdatePost)
 			posts.POST("/:id/delete", controller.DeletePost)
 		}
+		admin.GET("/langs-status/:id", controller.ToggleLangStatus)
+
+		langs := admin.Group("/langs")
+		{
+			langs.GET("", controller.IndexLangs)
+			langs.GET("/new", controller.ShowCreateLangForm)
+			langs.GET("/create", controller.ShowCreateLangForm)
+			langs.POST("", controller.CreateLang)
+			langs.GET("/:id", controller.ShowLang)
+			langs.GET("/:id/edit", controller.ShowEditLangForm)
+			langs.POST("/:id/update", controller.UpdateLang)
+			langs.POST("/:id/delete", controller.DeleteLang)
+		}
 	}
 }

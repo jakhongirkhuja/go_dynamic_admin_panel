@@ -1,0 +1,68 @@
+{{ define "admin/components/media-thumb" }}
+{{ if . }}
+<li class="thumb {{ if .IsMain }}main{{ end }}" data-key="saved-{{ .ID }}" data-id="{{ .ID }}" data-name="{{ .Name }}"
+    data-extension="{{ .Extension }}">
+    {{ if eq .Kind "video" }}
+    <div class="thumbnail"><video src="{{ .URL }}" controls preload="metadata" playsinline
+            aria-label="{{ .Name }}"></video></div>
+    {{ else }}
+    <a class="thumbnail" href="{{ .URL }}" {{ if or (eq .Kind "image" ) (eq .Kind "video" )
+        }}data-fancybox="admin-uploads" {{ else }}target="_blank" rel="noopener" {{ end }}
+        aria-label="Preview file: {{ .Name }}">
+        {{ if eq .Kind "image" }}
+        <img src="{{ .URL }}" alt="{{ .Name }}" loading="lazy">
+        {{ else }}
+        <span class="media-file-preview"><i class="fa fa-file-o" aria-hidden="true"></i><span>{{ .ExtensionUpper
+                }}</span></span>
+        {{ end }}
+    </a>
+    {{ end }}
+    <span class="media-filename" title="{{ .Name }}">{{ .Name }}</span>
+    <div class="toolbar">
+        <div class="btn-group" role="group" aria-label="File actions">
+            <button type="button" class="btn btn-mini move ui-sortable-handle center" title="Перемещать"
+                aria-label="Перемещать" aria-describedby="media-move-help"
+                aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown"><i class="fa fa-arrows"
+                    aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-mini ajax_set_main center {{ if .IsMain }}btn-info{{ end }}"
+                title="Сделать Главным" aria-label="Сделать Главным"
+                aria-pressed="{{ if .IsMain }}true{{ else }}false{{ end }}"><i class="fa fa-arrow-up"
+                    aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-mini btn-delete ajax_delete center" title="Удалить"
+                aria-label="Удалить"><i class="fa fa-trash-o" aria-hidden="true"></i></button>
+        </div>
+        <div class="check">
+            <input type="checkbox" class="selected_images" value="{{ .ID }}" id="media-check-saved-{{ .ID }}"
+                aria-label="Select file: {{ .Name }}">
+            <label for="media-check-saved-{{ .ID }}"><span aria-hidden="true"></span></label>
+        </div>
+    </div>
+    <div class="media-file-status" hidden><span></span><button type="button" class="media-retry">Retry</button></div>
+</li>
+{{ else }}
+<li class="thumb" data-key="" data-id="" data-name="" data-extension="">
+    <a class="thumbnail" aria-label="Preview file">
+        <span class="media-file-preview"><i class="fa fa-file-o" aria-hidden="true"></i><span></span></span>
+    </a>
+    <span class="media-filename"></span>
+    <div class="toolbar">
+        <div class="btn-group" role="group" aria-label="File actions">
+            <button type="button" class="btn btn-mini move ui-sortable-handle center" title="Перемещать"
+                aria-label="Перемещать" aria-describedby="media-move-help"
+                aria-keyshortcuts="Alt+ArrowLeft Alt+ArrowRight Alt+ArrowUp Alt+ArrowDown"><i class="fa fa-arrows"
+                    aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-mini ajax_set_main center" title="Сделать Главным"
+                aria-label="Сделать Главным" aria-pressed="false"><i class="fa fa-arrow-up"
+                    aria-hidden="true"></i></button>
+            <button type="button" class="btn btn-mini btn-delete ajax_delete center" title="Удалить"
+                aria-label="Удалить"><i class="fa fa-trash-o" aria-hidden="true"></i></button>
+        </div>
+        <div class="check">
+            <input type="checkbox" class="selected_images" value="" id="media-check-template" aria-label="Select file">
+            <label for="media-check-template"><span aria-hidden="true"></span></label>
+        </div>
+    </div>
+    <div class="media-file-status" hidden><span></span><button type="button" class="media-retry">Retry</button></div>
+</li>
+{{ end }}
+{{ end }}
