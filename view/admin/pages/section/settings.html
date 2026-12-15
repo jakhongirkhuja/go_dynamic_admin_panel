@@ -1,0 +1,101 @@
+{{ define "content" }}
+{{ $s := .settings }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper menu-settings">
+        <div class="content-header">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                <li class="breadcrumb-item"><a href="{{ $s.BackURL }}">{{ $s.Title }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ $s.Title }}</li>
+            </ol>
+            <div class="menu-settings-heading">
+                <div>
+                    <h1>{{ $s.Title }}</h1>
+                    <p>{{ $s.Description }}</p>
+                </div>
+                <button type="button" class="btn btn-outline-primary" data-add-field>
+                    <i class="feather icon-plus" aria-hidden="true"></i> Add field
+                </button>
+            </div>
+        </div>
+
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ .Error }}</div>
+            {{ end }}
+
+            {{ if and (eq $s.Context "section") $s.SubsectionURL }}
+            <div class="menu-settings-subsection">
+                <a href="{{ $s.SubsectionURL }}" class="btn btn-outline-primary">Создать Под секции</a>
+            </div>
+            {{ end }}
+
+            <form action="{{ $s.ActionURL }}" method="POST" id="menu-settings-form" {{ if eq $s.Context "section" }}
+                data-relation-url="{{ $s.RelationURL }}" data-current-id="{{ $s.CurrentID }}" {{ end }}>
+                {{ if .csrf_token }}
+                <input type="hidden" name="csrf_token" value="{{ .csrf_token }}">
+                {{ end }}
+
+                {{ if and (eq $s.Context "section") $s.ParentID }}
+                <div class="menu-settings-category">
+                    <label for="settings-category">Категория</label>
+                    <input type="text" id="settings-category" name="category" class="form-control" required
+                        value="{{ $s.Category }}">
+                </div>
+                {{ end }}
+
+                <div class="menu-settings-list-heading">
+                    <h2>Section fields <span id="field-count">{{ len $s.Fields }}</span></h2>
+                    <span>Fields appear in sort order.</span>
+                </div>
+
+                <div id="fields-wrapper">
+                    {{ range $field := $s.Fields }}
+                    {{ template "section-settings-field" $field }}
+                    {{ end }}
+                </div>
+
+                <div class="menu-settings-empty" id="fields-empty" {{ if gt (len $s.Fields) 0 }}hidden{{ end }}>
+                    <h2>No section fields</h2>
+                    <p>Add a field to configure your section form.</p>
+                    <button type="button" class="btn btn-outline-primary" data-add-field>Add field</button>
+                </div>
+
+                <div class="menu-settings-notice" id="field-removal" hidden role="status">
+                    <span>
+                        {{ if eq $s.Context "section" }}
+                        Field removed.
+                        {{ else }}
+                        Field removed. Save settings to apply this change.
+                        {{ end }}
+                    </span>
+                    {{ if ne $s.Context "section" }}
+                    <button type="button" class="btn btn-link" id="undo-remove">Undo</button>
+                    {{ end }}
+                </div>
+
+                <div class="menu-settings-actions">
+                    <a href="{{ $s.BackURL }}" class="btn btn-outline-secondary">Назад</a>
+                    <div>
+                        <span class="menu-settings-save-hint">Changes apply when you save.</span>
+                        <button type="submit" class="btn btn-primary" id="save-settings" {{ if eq (len $s.Fields) 0
+                            }}disabled{{ end }}>
+                            Сохранить настройки
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<template id="setting-template">
+    {{ template "section-settings-field" $s.TemplateField }}
+</template>
+{{ end }}
+
+{{ define "scripts" }}
+<script src="/public/assets/admin/assets/js/menu-settings.js"></script>
+{{ end }}

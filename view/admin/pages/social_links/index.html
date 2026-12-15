@@ -1,0 +1,144 @@
+{{ define "content" }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-left mb-0">Социальные сети</h2>
+                        <div class="breadcrumb-wrapper col-12">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-header-right text-md-right col-md-3 col-12 d-md-block">
+                <div class="form-group breadcrum-right">
+                    <a href="/admin/social-links/create" class="btn btn-primary pull-right waves-effect waves-light">
+                        <i class="icon-plus-sign icon-white"></i>
+                        <span>Добавить</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ .Error }}</div>
+            {{ end }}
+
+            <div class="row" id="table-hover-animation">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-content">
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table table-hover-animation mb-0">
+                                        <thead>
+                                            <tr>
+                                                <th>ID</th>
+                                                <th>Название</th>
+                                                <th class="text-right">Действия</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            {{ range .links }}
+                                            <tr>
+                                                <th>{{ .ID }}</th>
+                                                <td>{{ .Name }}</td>
+                                                <td class="text-right fx align-items-center justify-content-end">
+                                                    <a href="/admin/social-links/{{ .ID }}/edit"
+                                                        class="btn btn-small btn-info">
+                                                        <i class="feather icon-edit icon-white"></i>
+                                                    </a>
+
+                                                    <div class="custom-control custom-switch custom-control-inline mx-2">
+                                                        <input type="checkbox" name="status"
+                                                            class="custom-control-input lang-status-switch"
+                                                            id="statusSwitch{{ .ID }}" data-id="{{ .ID }}" {{ if .Status }}checked{{ end }}>
+                                                        <label class="custom-control-label"
+                                                            for="statusSwitch{{ .ID }}"></label>
+                                                    </div>
+
+                                                    <a href="#" class="btn btn-small btn-danger delete-btn"
+                                                        data-url="/admin/social-links/{{ .ID }}/delete">
+                                                        <i class="feather icon-trash icon-white"></i>
+                                                    </a>
+                                                </td>
+                                            </tr>
+                                            {{ else }}
+                                            <tr>
+                                                <td colspan="3" class="text-muted py-3">No social links found.</td>
+                                            </tr>
+                                            {{ end }}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalTitle"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <form id="deleteForm" method="POST">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalTitle">Подтвердите удаление</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+                </div>
+
+                <div class="modal-body">
+                    Вы действительно хотите удалить эту ссылку?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Назад</button>
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+<script>
+    // Delete modal
+    $(document).on('click', '.delete-btn', function (e) {
+        e.preventDefault();
+        $('#deleteForm').attr('action', $(this).data('url'));
+        $('#deleteModal').modal('show');
+    });
+
+    // Status switch
+    document.querySelectorAll('.lang-status-switch').forEach(function (el) {
+        el.addEventListener('change', function () {
+            var self = this;
+            var body = new URLSearchParams();
+            body.set('status', self.checked ? '1' : '0');
+
+            fetch('/admin/social-links/' + self.dataset.id + '/status', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                body: body.toString()
+            }).then(function (r) { return r.json(); }).then(function (data) {
+                if (!data.success) self.checked = !self.checked;
+            }).catch(function () {
+                self.checked = !self.checked;
+            });
+        });
+    });
+</script>
+{{ end }}

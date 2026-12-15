@@ -1,0 +1,165 @@
+{{ define "content" }}
+{{ $base := .Base }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-4 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-left mb-0">{{ SectionValue .menu.Data "title" }}</h2>
+                        <div class="breadcrumb-wrapper col-12">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-header-right text-md-right col-md-8 col-12 d-md-block">
+                <div class="form-group breadcrum-right ">
+                    <a href="{{ $base }}/create" class="btn btn-primary pull-right waves-effect waves-light"
+                        type="button">
+                        <i class="feather icon-plus icon-white"></i>
+                        <span>Добавить</span>
+                    </a>
+                    <a href="{{ $base }}/settings"
+                        class="btn btn-outline-primary pull-right waves-effect waves-light mr-2" type="button">
+                        <i class="feather icon-settings  icon-white"></i>
+                        <span>Настройки</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ .Error }}</div>
+            {{ end }}
+
+            <div class="row" id="table-hover-animation">
+                <table class="table data-list-view dataTable">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="p-1 text-center">ID</th>
+                            <th scope="col">Название</th>
+                            <th scope="col" class="action-col"></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{ range .sections }}
+                        <tr role="row" class="odd">
+                            <td class="p-1 text-center" width="60">
+                                <form action="{{ $base }}/item/{{ .ID }}/sort" class="fx align-items-center sort_submit mx-1"
+                                    method="post">
+                                    <input class="form-control" value="{{ .SortOrder }}" name="sort_order">
+                                </form>
+                            </td>
+                            <td>
+                                {{ $title := SectionValue .Data "title" }}
+                                {{ if $title }}{{ $title }}{{ else }}No translation found{{ end }}
+                            </td>
+                            <td class="fx align-items-center">
+                                <a href="{{ $base }}/item/{{ .ID }}/edit" class="btn btn-small btn-info btn-edit">
+                                    <i class="feather icon-edit icon-white"></i>
+                                </a>
+                                <div class="custom-control custom-switch custom-control-inline  mx-2">
+                                    <input type="checkbox" name="status" class="custom-control-input lang-status-switch"
+                                        id="customSwitch{{ .ID }}" data-id="{{ .ID }}" {{ if .Status }}checked{{ end }}>
+                                    <label class="custom-control-label" for="customSwitch{{ .ID }}"></label>
+                                </div>
+                                <a href="#" class="btn btn-small btn-danger delete-btn" data-id="{{ .ID }}"
+                                    data-url="{{ $base }}/item/{{ .ID }}/delete">
+                                    <i class="feather icon-trash icon-white"></i>
+                                </a>
+                            </td>
+                        </tr>
+                        {{ else }}
+                        <tr>
+                            <td colspan="3" class="text-muted py-3">No sections found.</td>
+                        </tr>
+                        {{ end }}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<input type="hidden" id="section-base" value="{{ $base }}">
+
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalTitle"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <form id="deleteForm" method="POST">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalTitle">Подтвердите удаление</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        ×
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    Вы действительно хотите удалить этот раздел?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Назад</button>
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+<script>
+    var sectionBase = document.getElementById('section-base').value;
+
+    // Status switch
+    document.querySelectorAll('.lang-status-switch').forEach(function (el) {
+        el.addEventListener('change', function () {
+            var self = this;
+            var body = new URLSearchParams();
+            body.set('status', self.checked ? '1' : '0');
+
+            fetch(sectionBase + '/item/' + self.dataset.id + '/status', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                body: body.toString()
+            }).then(function (r) {
+                if (!r.ok) throw new Error('status');
+            }).catch(function () {
+                self.checked = !self.checked;
+            });
+        });
+    });
+
+    // Sort number input
+    document.querySelectorAll('form.sort_submit').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            fetch(form.action, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
+                body: new URLSearchParams(new FormData(form)).toString()
+            }).then(function (r) {
+                if (r.ok) location.reload();
+            });
+        });
+    });
+
+    // Delete modal
+    $(document).on('click', '.delete-btn', function (e) {
+        e.preventDefault();
+        $('#deleteForm').attr('action', $(this).data('url'));
+        $('#deleteModal').modal('show');
+    });
+</script>
+{{ end }}

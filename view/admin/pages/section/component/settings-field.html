@@ -1,0 +1,108 @@
+{{ define "section-settings-field" }}
+{{ $idx := .Index }}
+{{ $f := .Field }}
+{{ $ctx := .Context }}
+{{ $menus := .Menus }}
+{{ $rel := $f.Relation }}
+<div class="menu-settings-field field-item card mb-2" data-field-index="{{ $idx }}">
+    <div class="card-body">
+        <input type="hidden" name="fields[{{ $idx }}][id]" value="{{ $f.ID }}">
+
+        <div class="row">
+            <div class="col-md-3 form-group">
+                <label>Key</label>
+                <input type="text" class="form-control" name="fields[{{ $idx }}][key]" value="{{ $f.Key }}"
+                    placeholder="e.g. subtitle" data-field-key required>
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Label</label>
+                <input type="text" class="form-control" name="fields[{{ $idx }}][label]" value="{{ $f.Label }}"
+                    placeholder="Field label" data-field-label required>
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Type</label>
+                <select class="form-control" name="fields[{{ $idx }}][type]" data-field-type>
+                    <option value="text" {{ if eq $f.Type "text" }}selected{{ end }}>text</option>
+                    <option value="number" {{ if eq $f.Type "number" }}selected{{ end }}>number</option>
+                    <option value="textarea" {{ if eq $f.Type "textarea" }}selected{{ end }}>textarea</option>
+                    <option value="textarea-editor" {{ if eq $f.Type "textarea-editor" }}selected{{ end }}>
+                        textarea-editor</option>
+                    <option value="datetime-local" {{ if eq $f.Type "datetime-local" }}selected{{ end }}>datetime-local
+                    </option>
+                    <option value="select" {{ if eq $f.Type "select" }}selected{{ end }}>select</option>
+                    <option value="relation" {{ if eq $f.Type "relation" }}selected{{ end }}>relation</option>
+                </select>
+            </div>
+
+            <div class="col-md-3 form-group">
+                <label>Sort order</label>
+                <input type="number" class="form-control" name="fields[{{ $idx }}][sort]" value="{{ $f.Sort }}">
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label>Options (comma-separated)</label>
+                <input type="text" class="form-control" name="fields[{{ $idx }}][options]" value="{{ $f.Options }}"
+                    placeholder="opt1,opt2,opt3">
+            </div>
+        </div>
+
+        <!-- Only for type "relation": which menu (page) the field points at -->
+        <div class="row" data-type-panel="relation">
+            <div class="col-md-6 form-group">
+                <label>Relation (menu)</label>
+                <select class="form-control" name="fields[{{ $idx }}][relation]">
+                    {{ range $menus }}
+                    <option value="{{ .Slug }}" {{ if eq .Slug $rel }}selected{{ end }}>{{ .Title }}</option>
+                    {{ end }}
+                </select>
+            </div>
+            <div class="col-md-6 form-group">
+                <label>Selection type</label>
+                <div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" class="custom-control-input" id="sel_single_{{ $idx }}"
+                            name="fields[{{ $idx }}][selection_type]" value="single" {{ if ne $f.SelectionType "multiple"
+                            }}checked{{ end }}>
+                        <label class="custom-control-label" for="sel_single_{{ $idx }}">Single (pick items)</label>
+                    </div>
+                    <div class="custom-control custom-radio custom-control-inline">
+                        <input type="radio" class="custom-control-input" id="sel_multiple_{{ $idx }}"
+                            name="fields[{{ $idx }}][selection_type]" value="multiple" {{ if eq $f.SelectionType
+                            "multiple" }}checked{{ end }}>
+                        <label class="custom-control-label" for="sel_multiple_{{ $idx }}">Multiple (whole menu)</label>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row align-items-center">
+            <div class="col-auto">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="req_{{ $idx }}"
+                        name="fields[{{ $idx }}][required]" value="on" {{ if eq $f.Required "on" }}checked{{ end }}>
+                    <label class="custom-control-label" for="req_{{ $idx }}">Required</label>
+                </div>
+            </div>
+
+            <div class="col-auto">
+                <div class="custom-control custom-checkbox">
+                    <input type="checkbox" class="custom-control-input" id="trans_{{ $idx }}"
+                        name="fields[{{ $idx }}][is_translatable]" value="on" {{ if eq $f.IsTranslatable "on"
+                        }}checked{{ end }}>
+                    <label class="custom-control-label" for="trans_{{ $idx }}">Translatable</label>
+                </div>
+            </div>
+
+            <div class="col text-right">
+                <button type="button" class="btn btn-sm btn-outline-danger remove-field" data-remove-field>
+                    Remove
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

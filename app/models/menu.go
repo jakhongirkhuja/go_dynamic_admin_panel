@@ -129,69 +129,10 @@ func BuildMenuTree(flat []Menu) []Menu {
 
 	return attach(roots)
 }
-func GetMenuOptions(excludeID int64) ([]Menu, error) {
-	var rows *sql.Rows
-	var err error
-
-	if excludeID > 0 {
-		rows, err = config.DB.Query(`
-			SELECT
-				id,
-				parent_id,
-				COALESCE(type, ''),
-				COALESCE(url, ''),
-				COALESCE(icon, ''),
-				COALESCE(sort_order, 0),
-				COALESCE(status, TRUE),
-				created_at,
-				updated_at
-			FROM menus
-			WHERE id != $1 AND COALESCE(type, '') != 'section'
-			ORDER BY sort_order ASC, id ASC
-		`, excludeID)
-	} else {
-		rows, err = config.DB.Query(`
-			SELECT
-				id,
-				parent_id,
-				COALESCE(type, ''),
-				COALESCE(url, ''),
-				COALESCE(icon, ''),
-				COALESCE(sort_order, 0),
-				COALESCE(status, TRUE),
-				created_at,
-				updated_at
-			FROM menus
-			WHERE COALESCE(type, '') != 'section'
-			ORDER BY sort_order ASC, id ASC
-		`)
-	}
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-
-	menus := []Menu{}
-	for rows.Next() {
-		var m Menu
-		if err := rows.Scan(
-			&m.ID, &m.ParentID, &m.Type, &m.URL, &m.Icon,
-			&m.SortOrder, &m.Status, &m.CreatedAt, &m.UpdatedAt,
-		); err != nil {
-			return nil, err
-		}
-		menus = append(menus, m)
-	}
-
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-
-	return menus, nil
-}
 
 func GetMenuByID(id int64) (Menu, error) {
 	var m Menu
+	var rawData string
 	err := config.DB.QueryRow(`
 		SELECT
 			id,
@@ -203,12 +144,13 @@ func GetMenuByID(id int64) (Menu, error) {
 			COALESCE(status, TRUE),
 			created_at,
 			updated_at,
-			COALESCE(slug, '')
+			COALESCE(slug, ''),
+			COALESCE(data::text, '{}')
 		FROM menus
 		WHERE id = $1
 	`, id).Scan(
 		&m.ID, &m.ParentID, &m.Type, &m.URL, &m.Icon,
-		&m.SortOrder, &m.Status, &m.CreatedAt, &m.UpdatedAt, &m.Slug,
+		&m.SortOrder, &m.Status, &m.CreatedAt, &m.UpdatedAt, &m.Slug, &rawData,
 	)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
@@ -217,6 +159,7 @@ func GetMenuByID(id int64) (Menu, error) {
 		return Menu{}, err
 	}
 
+	_ = json.Unmarshal([]byte(rawData), &m.Data)
 	return m, nil
 }
 
@@ -238,6 +181,13 @@ func CreateMenu(m *Menu, data map[string]any) (int64, error) {
 
 	if err := saveMenuDataTx(tx, m.ID, data); err != nil {
 		return 0, err
+	}
+
+	// page and section menus start with the default section fields (title, description, content)
+	if hasSectionSettings(m.Type) {
+		if err := createDefaultSectionSettingsTx(tx, m.ID); err != nil {
+			return 0, err
+		}
 	}
 
 	if err := tx.Commit(); err != nil {
@@ -281,6 +231,13 @@ func UpdateMenu(m *Menu, data map[string]any) error {
 
 	if err := saveMenuDataTx(tx, m.ID, data); err != nil {
 		return err
+	}
+
+	// changing a menu to page/section creates its default section fields once; nothing is ever deleted here
+	if hasSectionSettings(m.Type) {
+		if err := createDefaultSectionSettingsTx(tx, m.ID); err != nil {
+			return err
+		}
 	}
 
 	return tx.Commit()
@@ -348,45 +305,8 @@ func ReorderMenus(items []MenuSortItem) error {
 	return tx.Commit()
 }
 
-func DeleteMenuImage(imageID int64) error {
-	res, err := config.DB.Exec(`
-		DELETE FROM menu_images
-		WHERE id = $1
-	`, imageID)
-	if err != nil {
-		return err
-	}
-
-	rowsAffected, err := res.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if rowsAffected == 0 {
-		return sql.ErrNoRows
-	}
-
-	return nil
-}
-
-func DeleteMenu(id int64) error {
-	res, err := config.DB.Exec(`
-		DELETE FROM menus
-		WHERE id = $1
-	`, id)
-	if err != nil {
-		return err
-	}
-
-	rowsAffected, err := res.RowsAffected()
-	if err != nil {
-		return err
-	}
-	if rowsAffected == 0 {
-		return sql.ErrNoRows
-	}
-
-	return nil
-}
+// ErrMenuHasContent is returned when a menu (or one of its children) still has page sections.
+var ErrMenuHasContent = errors.New("menu has page content")
 
 func GetMenuSettings(excludeSection bool) ([]MenuSetting, error) {
 	query := `
@@ -480,4 +400,100 @@ func GetMenuFieldValues(menuID int64) (map[string]map[string]string, map[string]
 		}
 	}
 	return tr, common, nil
+}
+
+// DeleteMenu deletes a menu with its images and returns the image files to remove from disk.
+func DeleteMenu(id int64) ([]string, error) {
+	var count int
+	err := config.DB.QueryRow(`
+		WITH RECURSIVE tree AS (
+			SELECT id FROM menus WHERE id = $1
+			UNION ALL
+			SELECT m.id FROM menus m JOIN tree t ON m.parent_id = t.id
+		)
+		SELECT COUNT(*) FROM page_sections WHERE menu_id IN (SELECT id FROM tree)
+	`, id).Scan(&count)
+	if err != nil {
+		return nil, err
+	}
+	if count > 0 {
+		return nil, ErrMenuHasContent
+	}
+
+	tx, err := config.DB.Begin()
+	if err != nil {
+		return nil, err
+	}
+	defer tx.Rollback()
+
+	// menu_images has no ON DELETE CASCADE, so remove the rows first
+	files := []string{}
+	rows, err := tx.Query(`DELETE FROM menu_images WHERE menu_id = $1 RETURNING COALESCE(image, '')`, id)
+	if err != nil {
+		return nil, err
+	}
+	for rows.Next() {
+		var path string
+		if err := rows.Scan(&path); err != nil {
+			rows.Close()
+			return nil, err
+		}
+		files = append(files, path)
+	}
+	rows.Close()
+
+	res, err := tx.Exec(`DELETE FROM menus WHERE id = $1`, id)
+	if err != nil {
+		return nil, err
+	}
+	if err := mustAffect(res); err != nil {
+		return nil, err
+	}
+	return files, tx.Commit()
+}
+
+// GetMenuOptions returns the menus that can be chosen as a parent (sections excluded, excludeID left out).
+func GetMenuOptions(excludeID int64) ([]Menu, error) {
+	rows, err := config.DB.Query(`
+		SELECT
+			id,
+			parent_id,
+			COALESCE(type, ''),
+			COALESCE(url, ''),
+			COALESCE(icon, ''),
+			COALESCE(sort_order, 0),
+			COALESCE(status, TRUE),
+			created_at,
+			updated_at,
+			COALESCE(data::text, '{}')
+		FROM menus
+		WHERE id != $1 AND COALESCE(type, '') != 'section'
+		ORDER BY sort_order ASC, id ASC
+	`, excludeID) // excludeID = 0 on the create form: nothing is excluded
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	menus := []Menu{}
+	for rows.Next() {
+		var m Menu
+		var rawData string
+		if err := rows.Scan(
+			&m.ID, &m.ParentID, &m.Type, &m.URL, &m.Icon,
+			&m.SortOrder, &m.Status, &m.CreatedAt, &m.UpdatedAt, &rawData,
+		); err != nil {
+			return nil, err
+		}
+		_ = json.Unmarshal([]byte(rawData), &m.Data)
+		menus = append(menus, m)
+	}
+	return menus, rows.Err()
+}
+
+// GetMenuIDBySlug finds a menu by its slug (used by relation fields); sql.ErrNoRows when there is none.
+func GetMenuIDBySlug(slug string) (int64, error) {
+	var id int64
+	err := config.DB.QueryRow(`SELECT id FROM menus WHERE slug = $1 ORDER BY id LIMIT 1`, slug).Scan(&id)
+	return id, err
 }

@@ -20,10 +20,12 @@
         button.addEventListener('click', () => {
             wrapper.insertAdjacentHTML('beforeend', template.innerHTML.replace(/__INDEX__/g, nextIndex++));
             const field = wrapper.lastElementChild;
+            applyType(field);
             const orders = Array.from(wrapper.querySelectorAll('input[type="number"]'), input => Number(input.value) || 0);
             field.querySelector('input[type="number"]').value = Math.max(0, ...orders) + 1;
             refresh();
-            field.querySelector('[data-field-label]').focus();
+            const first = field.querySelector('[data-field-label]');
+            if (first) first.focus();
         });
     });
 
@@ -59,16 +61,26 @@
         entry.field.querySelector('[data-field-label]').focus();
     });
 
+    // show only the extra panel that belongs to the selected type (e.g. the relation panel)
+    function applyType(field) {
+        const select = field.querySelector('[data-field-type]');
+        if (!select) return;
+        field.querySelectorAll('[data-type-panel]').forEach(panel => {
+            panel.hidden = panel.dataset.typePanel !== select.value;
+        });
+    }
+
     wrapper.addEventListener('change', event => {
         if (!event.target.matches('[data-field-type]')) return;
-        event.target.closest('.field-item').querySelectorAll('[data-type-panel]').forEach(panel => {
-            panel.hidden = panel.dataset.typePanel !== event.target.value;
-        });
+        applyType(event.target.closest('.field-item'));
     });
+    Array.from(wrapper.children).forEach(applyType);
+
 
     wrapper.addEventListener('input', event => {
         if (event.target.matches('[data-field-label]')) {
-            event.target.closest('.field-item').querySelector('[data-field-title]').textContent =
+            const title = event.target.closest('.field-item').querySelector('[data-field-title]');
+            if (title) title.textContent =
                 event.target.value.trim() || template.content.querySelector('[data-field-title]').textContent;
         }
         if (event.target.matches('[data-field-key]')) {

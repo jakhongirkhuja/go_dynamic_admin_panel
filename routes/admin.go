@@ -47,13 +47,52 @@ func registerAdminRoutes(r *gin.Engine) {
 			menus.POST("/settings", controller.UpdateMenuSettings)
 			menus.POST("", controller.CreateMenu)
 			menus.POST("/sort-order", controller.UpdateMenusSortOrder) // новое (drag-and-drop)
-			menus.POST("/images/delete", controller.DeleteMenuImage)   // новое
 			menus.GET("/:id", controller.ShowMenu)
 			menus.GET("/:id/edit", controller.ShowEditMenuForm)
 			menus.POST("/:id/update", controller.UpdateMenu)
 			menus.POST("/:id/delete", controller.DeleteMenu)
+
+			// called by the media modal (edit form)
+			menus.POST("/:id/images/upload", controller.MenuImageStore.UploadHandler)
+			menus.POST("/:id/images/order", controller.MenuImageStore.OrderHandler)
+			menus.POST("/:id/images/main", controller.MenuImageStore.MainHandler)
+			menus.POST("/:id/images/delete", controller.MenuImageStore.DeleteHandler)
+
 			menus.POST("/:id/status", controller.UpdateMenuStatus) // новое (переключатель)
 			menus.POST("/:id/sort", controller.UpdateMenuSort)     // новое
+		}
+
+		socials := admin.Group("/social-links")
+		{
+			socials.GET("", controller.IndexSocials)
+			socials.GET("/create", controller.ShowCreateSocialForm)
+			socials.POST("", controller.CreateSocial)
+			socials.GET("/:id/edit", controller.ShowEditSocialForm)
+			socials.POST("/:id/update", controller.UpdateSocial)
+			socials.POST("/:id/delete", controller.DeleteSocial)
+			socials.POST("/:id/status", controller.UpdateSocialStatus)
+		}
+
+		// Sections of a page menu: /admin/pages/<slug>/section/<menu id>/...
+		sections := admin.Group("/pages/:slug/section/:id")
+		{
+			sections.GET("/items", controller.IndexSections)
+			sections.GET("/create", controller.ShowCreateSectionForm)
+			sections.POST("/store", controller.CreateSection)
+			sections.GET("/settings", controller.SectionSettings)
+			sections.POST("/settings", controller.UpdateSectionSettings)
+
+			sections.GET("/item/:section_id/edit", controller.ShowEditSectionForm)
+			sections.POST("/item/:section_id/update", controller.UpdateSection)
+			sections.POST("/item/:section_id/delete", controller.DeleteSection)
+			sections.POST("/item/:section_id/status", controller.UpdateSectionStatus)
+			sections.POST("/item/:section_id/sort", controller.UpdateSectionSort)
+
+			// called by the media modal
+			sections.POST("/item/:section_id/images/upload", controller.SectionImageStore.UploadHandler)
+			sections.POST("/item/:section_id/images/order", controller.SectionImageStore.OrderHandler)
+			sections.POST("/item/:section_id/images/main", controller.SectionImageStore.MainHandler)
+			sections.POST("/item/:section_id/images/delete", controller.SectionImageStore.DeleteHandler)
 		}
 	}
 }

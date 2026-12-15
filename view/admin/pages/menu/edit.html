@@ -165,13 +165,10 @@
                         </div>
                     </div>
 
-                    <input type="file" style="display: none" multiple name="images[]">
-                    <input type="hidden" name="main_image">
-                    <input type="hidden" id="delete-route" value="/menus/images/delete">
                     <input type="hidden" id="slug" value="menu">
                     <input type="hidden" id="auto-slug" value="{{ if $f.AutoSlug }}1{{ end }}">
+                    {{ template "admin/components/modal" . }}
                 </form>
-                {{ template "admin/components/modal" . }}
             </section>
         </div>
     </div>
@@ -227,9 +224,12 @@
         const urlBlock = document.getElementById('menu-url');
 
         // Показ slug / url в зависимости от типа
+        // page and section items have a slug
+        function hasSlug(type) { return type === 'page' || type === 'section'; }
+
         function toggleFields() {
             const type = typeSelect.value;
-            slugBlock.style.display = type === 'page' ? 'block' : 'none';
+            slugBlock.style.display = hasSlug(type) ? 'block' : 'none';
             urlBlock.style.display = type === 'url' ? 'block' : 'none';
         }
         typeSelect.addEventListener('change', toggleFields);
@@ -241,11 +241,11 @@
         const slugInput = document.querySelector('#menu-slug input');
         if (firstInput && slugInput) {
             function fillSlug() {
-                slugInput.value = typeSelect.value === 'page' ? slugify(firstInput.value) : '';
+                slugInput.value = hasSlug(typeSelect.value) ? slugify(firstInput.value) : '';
             }
             firstInput.addEventListener('input', fillSlug);
             typeSelect.addEventListener('change', function () {
-                if (typeSelect.value === 'page' && !slugInput.value) fillSlug();
+                if (hasSlug(typeSelect.value) && !slugInput.value) fillSlug();
             });
         }
         }

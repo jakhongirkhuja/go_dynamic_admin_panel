@@ -8,6 +8,10 @@ import (
 func Refresh() {
 	query := `
 	DROP TABLE IF EXISTS 
+		socials,
+		page_section_images,
+		page_section_settings,
+		page_sections,
 		settings,
 		langs,
 		menu_settings,
@@ -39,5 +43,9 @@ func Run() {
 	createMenuSettingsTable()
 	createLangsTable()
 	createSettingsTable()
+	createPageSectionsTable()
+	createPageSectionSettingsTable()
+	createPageSectionImagesTable()
+	createSocialsTable()
 	log.Println("All migrations completed successfully!")
 }

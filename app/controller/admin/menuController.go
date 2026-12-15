@@ -2,6 +2,7 @@ package admin
 
 import (
 	"DynamicAdmin/app/controller"
+	"DynamicAdmin/app/helpers"
 	"DynamicAdmin/app/models"
 	"database/sql"
 	"errors"
@@ -66,31 +67,33 @@ func ShowMenu(c *gin.Context) {
 // ---------- Создание ----------
 
 func ShowCreateMenuForm(c *gin.Context) {
-	controller.RenderPageWithStatus(c, http.StatusOK, menuCreatePage, gin.H{
+	controller.RenderPageWithStatus(c, http.StatusOK, menuCreatePage, withMenuMedia(gin.H{
 		"title":      "Create Menu",
 		"Heading":    "Create Menu",
 		"globaltype": "menu",
 		"form":       buildMenuForm(false, models.Menu{Status: true}, nil, nil),
-	})
+	}, 0))
 }
 
 func CreateMenu(c *gin.Context) {
 	menu := bindMenuForm(c, 0)
 	tr, common := parseMenuFields(c)
 
-	if _, err := models.CreateMenu(&menu, menuData(tr, common)); err != nil {
+	menuID, err := models.CreateMenu(&menu, menuData(tr, common))
+	if err != nil {
 		log.Printf("CreateMenu error: %v", err)
 		// повторный показ формы с введёнными данными (аналог old())
-		controller.RenderPageWithStatus(c, http.StatusInternalServerError, menuCreatePage, gin.H{
+		controller.RenderPageWithStatus(c, http.StatusInternalServerError, menuCreatePage, withMenuMedia(gin.H{
 			"title":      "Create Menu",
 			"Heading":    "Create Menu",
 			"globaltype": "menu",
 			"form":       buildMenuForm(false, menu, tr, common),
 			"Error":      "Failed to create menu item",
-		})
+		}, 0))
 		return
 	}
 
+	MenuImageStore.SaveFormImages(c, menuID)
 	c.Redirect(http.StatusFound, menusBasePath)
 }
 
@@ -109,12 +112,12 @@ func ShowEditMenuForm(c *gin.Context) {
 	}
 
 	tr, common := loadMenuFieldValues(id)
-	controller.RenderPageWithStatus(c, http.StatusOK, menuEditPage, gin.H{
+	controller.RenderPageWithStatus(c, http.StatusOK, menuEditPage, withMenuMedia(gin.H{
 		"title":      "Edit Menu",
 		"Heading":    "Edit Menu",
 		"globaltype": "menu",
 		"form":       buildMenuForm(true, menu, tr, common),
-	})
+	}, id))
 }
 
 func UpdateMenu(c *gin.Context) {
@@ -135,13 +138,13 @@ func UpdateMenu(c *gin.Context) {
 		} else {
 			log.Printf("UpdateMenu error: %v", err)
 		}
-		controller.RenderPageWithStatus(c, status, menuEditPage, gin.H{
+		controller.RenderPageWithStatus(c, status, menuEditPage, withMenuMedia(gin.H{
 			"title":      "Edit Menu",
 			"Heading":    "Edit Menu",
 			"globaltype": "menu",
 			"form":       buildMenuForm(true, menu, tr, common),
 			"Error":      msg,
-		})
+		}, id))
 		return
 	}
 
@@ -238,33 +241,25 @@ func UpdateMenusSortOrder(c *gin.Context) {
 	c.JSON(http.StatusOK, req)
 }
 
-func DeleteMenuImage(c *gin.Context) {
-	imageID, err := strconv.ParseInt(strings.TrimSpace(c.PostForm("image_id")), 10, 64)
-	if err != nil || imageID <= 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"message": "Invalid image ID"})
-		return
-	}
-
-	if err := models.DeleteMenuImage(imageID); err != nil {
-		if errors.Is(err, sql.ErrNoRows) {
-			c.JSON(http.StatusNotFound, gin.H{"message": "Image not found"})
-			return
-		}
-		log.Printf("DeleteMenuImage error: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"message": "Failed to delete image"})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"deleted": true, "id": imageID})
-}
-
 func DeleteMenu(c *gin.Context) {
 	id, ok := parseMenuID(c, "id")
 	if !ok {
 		return
 	}
 
-	if err := models.DeleteMenu(id); err != nil {
+	files, err := models.DeleteMenu(id)
+	if err != nil {
+		if errors.Is(err, models.ErrMenuHasContent) {
+			menus, _ := models.GetAllMenus()
+			controller.RenderPageWithStatus(c, http.StatusConflict, menuIndexPage, gin.H{
+				"title":      "Меню",
+				"Heading":    "Меню",
+				"globaltype": "menu",
+				"menus":      models.BuildMenuTree(menus),
+				"Error":      "This menu has page content. Delete its sections first, then delete the menu.",
+			})
+			return
+		}
 		if errors.Is(err, sql.ErrNoRows) {
 			renderMenuIndexError(c, http.StatusNotFound, "Not Found", "Menu item not found")
 			return
@@ -274,6 +269,7 @@ func DeleteMenu(c *gin.Context) {
 		return
 	}
 
+	removeStoredFiles(files)
 	c.Redirect(http.StatusFound, menusBasePath)
 }
 
@@ -347,9 +343,9 @@ func renderMenuIndexError(c *gin.Context, status int, title, msg string) {
 	})
 }
 
-// menuSlugFor returns the slug typed/auto-filled in the form (JS), only for "page" items.
+// menuSlugFor returns the slug typed/auto-filled in the form (JS), only for "page" and "section" items.
 func menuSlugFor(c *gin.Context) string {
-	if strings.TrimSpace(c.PostForm("type")) != "page" {
+	if t := strings.TrimSpace(c.PostForm("type")); t != "page" && t != "section" {
 		return ""
 	}
 	return strings.TrimSpace(c.PostForm("slug"))
@@ -455,9 +451,13 @@ func newMenuFormView(action string, isEdit bool, menu models.Menu,
 	}
 
 	for _, p := range parents {
-		title := fmt.Sprintf("#%d", p.ID)
+		// title from data.translation (default language), the id only when there is none
+		title := fmt.Sprint(helpers.SectionValue(p.Data, "title"))
+		if title == "" || title == "<nil>" {
+			title = fmt.Sprintf("#%d", p.ID)
+		}
 		if p.URL != "" {
-			title += " " + p.URL
+			title += " (" + p.URL + ")"
 		}
 		view.Parents = append(view.Parents, menuParentView{
 			ID: p.ID, Title: title, Selected: menu.ParentID != nil && *menu.ParentID == p.ID,
@@ -513,6 +513,26 @@ func menuData(tr map[string]map[string]string, common map[string]string) map[str
 	}
 	if len(tr) > 0 {
 		data["translation"] = tr
+	}
+	return data
+}
+
+// withMenuMedia adds the media modal values (MediaConfig, MediaImages, ...) to the page data.
+// menuID == 0 is the create form: files are sent together with the form.
+func withMenuMedia(data gin.H, menuID int64) gin.H {
+	files := []mediaFile{}
+	if menuID > 0 {
+		images, err := models.GetMenuImages(menuID)
+		if err != nil {
+			log.Printf("withMenuMedia error: %v", err)
+		}
+		for _, img := range images {
+			files = append(files, mediaFile{ID: img.ID, Path: img.Image, Main: img.Main})
+		}
+	}
+	base := fmt.Sprintf("%s/%d", menusBasePath, menuID)
+	for k, v := range MenuImageStore.MediaData(base, menuID, files) {
+		data[k] = v
 	}
 	return data
 }

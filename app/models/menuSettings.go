@@ -16,6 +16,7 @@ type MenuSettingInput struct {
 	SortOrder      int64
 	Options        []string
 	Relation       string
+	SelectionType  string // page-section relation fields: "single" (pick sections) or "multiple" (link the whole menu)
 	Required       bool
 	IsTranslatable bool
 }
@@ -60,7 +61,7 @@ func SaveMenuSettings(items []MenuSettingInput) error {
 
 	keep := []int64{}
 	for _, it := range items {
-		opts := "null"
+		var opts any // nil = SQL NULL (no options)
 		if len(it.Options) > 0 {
 			b, err := json.Marshal(it.Options)
 			if err != nil {

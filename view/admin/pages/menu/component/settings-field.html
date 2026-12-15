@@ -2,7 +2,7 @@
 {{ $idx := .Index }}
 {{ $f := .Field }}
 {{ $ctx := .Context }}
-<div class="menu-settings-field card mb-2" data-field-index="{{ $idx }}">
+<div class="menu-settings-field field-item card mb-2" data-field-index="{{ $idx }}">
     <div class="card-body">
         <input type="hidden" name="fields[{{ $idx }}][id]" value="{{ $f.ID }}">
 
@@ -10,18 +10,18 @@
             <div class="col-md-3 form-group">
                 <label>Key</label>
                 <input type="text" class="form-control" name="fields[{{ $idx }}][key]" value="{{ $f.Key }}"
-                    placeholder="e.g. subtitle" required>
+                    placeholder="e.g. subtitle" data-field-key required>
             </div>
 
             <div class="col-md-3 form-group">
                 <label>Label</label>
                 <input type="text" class="form-control" name="fields[{{ $idx }}][label]" value="{{ $f.Label }}"
-                    placeholder="Field label" required>
+                    placeholder="Field label" data-field-label required>
             </div>
 
             <div class="col-md-3 form-group">
                 <label>Type</label>
-                <select class="form-control" name="fields[{{ $idx }}][type]">
+                <select class="form-control" name="fields[{{ $idx }}][type]" data-field-type>
                     <option value="text" {{ if eq $f.Type "text" }}selected{{ end }}>text</option>
                     <option value="number" {{ if eq $f.Type "number" }}selected{{ end }}>number</option>
                     <option value="textarea" {{ if eq $f.Type "textarea" }}selected{{ end }}>textarea</option>
@@ -74,7 +74,7 @@
             </div>
 
             <div class="col text-right">
-                <button type="button" class="btn btn-sm btn-outline-danger" data-remove-field>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-field" data-remove-field>
                     Remove
                 </button>
             </div>

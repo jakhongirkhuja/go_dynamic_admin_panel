@@ -2,7 +2,9 @@ package admin
 
 import (
 	"DynamicAdmin/app/controller"
+	"DynamicAdmin/app/helpers"
 	"DynamicAdmin/app/models"
+	"fmt"
 	"log"
 	"net/http"
 	"sort"
@@ -20,6 +22,7 @@ type menuSettingFieldData struct {
 	Sort           int64
 	Options        string
 	Relation       string
+	SelectionType  string
 	Required       string
 	IsTranslatable string
 }
@@ -28,6 +31,7 @@ type menuSettingFieldView struct {
 	Index   any
 	Field   menuSettingFieldData
 	Context string
+	Menus   []relationMenuOption // page-section settings: menus a "relation" field can point at
 }
 
 type menuSettingsPage struct {
@@ -65,7 +69,7 @@ func buildMenuSettingsPage(rows []models.MenuSettingInput) menuSettingsPage {
 			Index: i, Context: page.Context,
 			Field: menuSettingFieldData{
 				ID: strconv.FormatInt(r.ID, 10), Key: r.Key, Label: r.Label, Type: r.Type,
-				Sort: r.SortOrder, Options: strings.Join(r.Options, ","), Relation: r.Relation,
+				Sort: r.SortOrder, Options: strings.Join(r.Options, ","), Relation: r.Relation, SelectionType: r.SelectionType,
 				Required: onOff(r.Required), IsTranslatable: onOff(r.IsTranslatable),
 			},
 		})
@@ -112,6 +116,25 @@ func UpdateMenuSettings(c *gin.Context) {
 		return
 	}
 
+	items := parseSettingsForm(c)
+
+	if err := models.SaveMenuSettings(items); err != nil {
+		log.Printf("UpdateMenuSettings error: %v", err)
+		rows, _ := models.GetMenuSettingRows()
+		controller.RenderPageWithStatus(c, http.StatusInternalServerError, "admin/pages/menu/settings", gin.H{
+			"title":      "Menu Settings",
+			"Heading":    "Menu Settings",
+			"globaltype": "menu",
+			"settings":   buildMenuSettingsPage(rows),
+			"Error":      "Failed to save settings",
+		})
+		return
+	}
+	c.Redirect(http.StatusFound, menusBasePath+"/settings")
+}
+
+// parseSettingsForm reads fields[N][key|label|type|sort|options|relation|required|is_translatable|id] (shared by menu and page-section settings).
+func parseSettingsForm(c *gin.Context) []models.MenuSettingInput {
 	indexes := map[int]bool{}
 	for name := range c.Request.PostForm {
 		if strings.HasPrefix(name, "fields[") {
@@ -156,21 +179,40 @@ func UpdateMenuSettings(c *gin.Context) {
 		}
 		items = append(items, models.MenuSettingInput{
 			ID: id, Key: key, Label: label, Type: typ, SortOrder: sortOrder, Options: opts,
-			Relation: get("relation"), Required: get("required") == "on", IsTranslatable: get("is_translatable") == "on",
+			Relation: get("relation"), SelectionType: get("selection_type"),
+			Required: get("required") == "on", IsTranslatable: get("is_translatable") == "on",
 		})
 	}
+	return items
+}
 
-	if err := models.SaveMenuSettings(items); err != nil {
-		log.Printf("UpdateMenuSettings error: %v", err)
-		rows, _ := models.GetMenuSettingRows()
-		controller.RenderPageWithStatus(c, http.StatusInternalServerError, "admin/pages/menu/settings", gin.H{
-			"title":      "Menu Settings",
-			"Heading":    "Menu Settings",
-			"globaltype": "menu",
-			"settings":   buildMenuSettingsPage(rows),
-			"Error":      "Failed to save settings",
-		})
-		return
+// relationMenuOption is one menu in the "relation" dropdown (value = menu slug).
+type relationMenuOption struct {
+	Slug  string
+	Title string
+}
+
+// relationMenuOptions lists the menus a relation field can point at: menus that have a slug, except the current one.
+func relationMenuOptions(excludeID int64) []relationMenuOption {
+	menus, err := models.GetAllMenus()
+	if err != nil {
+		log.Printf("relationMenuOptions error: %v", err)
+		return nil
 	}
-	c.Redirect(http.StatusFound, menusBasePath+"/settings")
+	out := []relationMenuOption{}
+	for _, m := range menus {
+		if m.Slug == "" || m.ID == excludeID {
+			continue
+		}
+		out = append(out, relationMenuOption{Slug: m.Slug, Title: menuTitle(m)})
+	}
+	return out
+}
+
+// menuTitle is the menu's title in the default language, or "#id" when it has none.
+func menuTitle(m models.Menu) string {
+	if t := fmt.Sprint(helpers.SectionValue(m.Data, "title")); t != "" && t != "<nil>" {
+		return t
+	}
+	return fmt.Sprintf("#%d", m.ID)
 }
