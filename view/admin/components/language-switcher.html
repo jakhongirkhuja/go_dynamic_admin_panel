@@ -9,16 +9,20 @@
         <span>{{ .current_lang_label }}</span>
     </button>
     <div class="dropdown-menu dropdown-menu-right admin-language-menu" aria-labelledby="admin-language">
-        {{ $currentLang := .lang }}
+        {{ $currentLang := printf "%v" .lang }}
         {{ range .languages }}
         <button type="submit" name="locale" value="{{ .Code }}"
             class="dropdown-item {{ if eq $currentLang .Code }}active{{ end }}" {{ if eq $currentLang .Code
-            }}aria-current="true" {{ end }}>{{ .Label }}</button>
+            }}aria-current="true" {{ end }}>
+            {{ if .Name }}{{ .Name }}{{ else }}{{ .ShortName }}{{ end }}
+        </button>
         {{ end }}
     </div>
     <noscript>
         {{ range .languages }}
-        <button type="submit" name="locale" value="{{ .Code }}" class="btn btn-sm">{{ .Label }}</button>
+        <button type="submit" name="locale" value="{{ .Code }}" class="btn btn-sm">
+            {{ if .Name }}{{ .Name }}{{ else }}{{ .ShortName }}{{ end }}
+        </button>
         {{ end }}
     </noscript>
 </form>

@@ -16,9 +16,9 @@ func seedLangs() {
 
 	query := `
 	INSERT INTO langs (id, code, name, short_name, is_default, status, locale, flag_icon, sort_order, created_at, updated_at) VALUES
-	(1, 'en', 'English', 'EN', FALSE, FALSE, 'en_US', 'public/assets/flags/us.svg', 3, NOW(), NOW()),
-	(2, 'uz', 'Uzbek', 'UZ', TRUE, TRUE, 'uz_UZ', 'public/assets/flags/uz.svg', 1, NOW(), NOW()),
-	(3, 'ru', 'Russian', 'RU', FALSE, TRUE, 'ru_RU', 'public/assets/flags/ru.svg', 2, NOW(), NOW());`
+	(1, 'en', 'English', 'EN', FALSE, FALSE, 'en_US', '/public/assets/flags/us.svg', 3, NOW(), NOW()),
+	(2, 'uz', 'Uzbek', 'UZ', TRUE, TRUE, 'uz_UZ', '/public/assets/flags/uz.svg', 1, NOW(), NOW()),
+	(3, 'ru', 'Russian', 'RU', FALSE, TRUE, 'ru_RU', '/public/assets/flags/ru.svg', 2, NOW(), NOW());`
 
 	if _, err := config.DB.Exec(query); err != nil {
 		log.Fatalf("Failed to seed langs: %v", err)

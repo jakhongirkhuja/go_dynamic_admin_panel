@@ -1,0 +1,296 @@
+{{ define "content" }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-4 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-left mb-0">Меню</h2>
+                        <div class="breadcrumb-wrapper col-12">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="content-header-right text-md-right col-md-8 col-12 d-md-block">
+                <div class="form-group breadcrum-right ">
+                    <a href="/admin/menus/create" class="btn btn-primary pull-right waves-effect waves-light"
+                        type="button">
+                        <i class="feather icon-plus icon-white"></i>
+                        <span>Добавить</span>
+                    </a>
+                    <a href="/admin/menus/settings" class="btn btn-primary pull-right waves-effect waves-light mr-2"
+                        type="button">
+                        <i class="feather icon-settings  icon-white"></i>
+                        <span>Настройки</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ .Error }}</div>
+            {{ end }}
+
+            <ul class="menu" id="sortable">
+                {{ range .menus }}
+                {{ template "menu-tree-item" . }}
+                {{ end }}
+            </ul>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deleteModal" tabindex="-1" role="dialog" aria-labelledby="deleteModalTitle"
+    aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <form id="deleteForm" method="POST">
+            {{ if .csrf_token }}
+            <input type="hidden" name="csrf_token" value="{{ .csrf_token }}">
+            {{ end }}
+
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="deleteModalTitle">Подтвердите удаление</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        ×
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    Вы действительно хотите удалить этот раздел?
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Назад</button>
+
+                    <button type="submit" class="btn btn-danger">
+                        Удалить
+                    </button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+{{ end }}
+
+{{/* Рекурсивный пункт меню (аналог components/menu-item.blade.php) */}}
+{{ define "menu-tree-item" }}
+{{ $title := SectionValue .Data "title" }}
+<li class="menu__item" data-id="{{ .ID }}">
+    <div class="menu__top">
+        <div class="menu__left">
+            {{ if .Children }}
+            <span class="menu__toggle m-0" aria-label="toggle">+</span>
+            {{ end }}
+            <form action="/admin/menus/{{ .ID }}/sort" class="fx align-items-center sort_submit mx-1" method="post">
+                <input class="form-control" value="{{ .SortOrder }}" name="sort_order">
+            </form>
+            <span class="menu__title">
+                {{ if $title }}{{ $title }}{{ else if .URL }}{{ .URL }}{{ else }}#{{ .ID }}{{ end }} ({{ .Type }})
+            </span>
+        </div>
+
+        <div class="menu__actions">
+            <a href="/admin/menus/{{ .ID }}/edit" class="btn  btn-info">
+                <i class="feather icon-edit"></i>
+            </a>
+
+            <div class="custom-control custom-switch custom-control-inline">
+                <input type="checkbox" class="custom-control-input lang-status-switch" id="customSwitch{{ .ID }}"
+                    data-id="{{ .ID }}" {{ if .Status }}checked{{ end }}>
+                <label class="custom-control-label" for="customSwitch{{ .ID }}"></label>
+            </div>
+
+            <button type="button" class="btn btn-danger delete-btn" data-id="{{ .ID }}"
+                data-url="/admin/menus/{{ .ID }}/delete">
+                <i class="feather icon-trash"></i>
+            </button>
+        </div>
+    </div>
+    {{ if .Children }}
+    <ul class="menu__bottom">
+        {{ range .Children }}
+        {{ template "menu-tree-item" . }}
+        {{ end }}
+    </ul>
+    {{ end }}
+</li>
+{{ end }}
+
+{{ define "scripts" }}
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.2/Sortable.min.js"></script>
+<script>
+    var csrfToken = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+
+    function csrfHeaders(extra) {
+        var h = Object.assign({ 'X-Requested-With': 'XMLHttpRequest' }, extra || {});
+        if (csrfToken) h['X-CSRF-TOKEN'] = csrfToken;
+        return h;
+    }
+
+    // Status switch
+    document.querySelectorAll('.lang-status-switch').forEach(function (el) {
+        el.addEventListener('change', function () {
+            var self = this;
+            var body = new URLSearchParams();
+            body.set('status', self.checked ? '1' : '0');
+
+            fetch('/admin/menus/' + self.dataset.id + '/status', {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: csrfHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' }),
+                body: body.toString()
+            }).then(function (r) {
+                if (!r.ok) throw new Error('status');
+            }).catch(function () {
+                self.checked = !self.checked;
+            });
+        });
+    });
+
+    // Sort number input (аналог sort-form.blade.php)
+    document.querySelectorAll('form.sort_submit').forEach(function (form) {
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            fetch(form.action, {
+                method: 'POST',
+                credentials: 'same-origin',
+                headers: csrfHeaders({ 'Content-Type': 'application/x-www-form-urlencoded' }),
+                body: new URLSearchParams(new FormData(form)).toString()
+            }).then(function (r) {
+                if (r.ok) location.reload();
+            });
+        });
+    });
+
+    function menuSwitch() {
+        var items = document.querySelectorAll('.menu__item');
+
+        // Initialize all submenus
+        items.forEach(function (item) {
+            var submenu = item.querySelector(':scope > .menu__bottom');
+            if (!submenu) return;
+            submenu.style.maxHeight = '0';
+            submenu.style.overflow = 'hidden';
+            submenu.style.opacity = '0';
+            item.classList.remove('active');
+        });
+
+        items.forEach(function (item) {
+            var toggle = item.querySelector(':scope > .menu__top .menu__toggle');
+            var submenu = item.querySelector(':scope > .menu__bottom');
+            if (!toggle || !submenu) return;
+
+            toggle.addEventListener('click', function (e) {
+                e.stopPropagation();
+                e.preventDefault();
+
+                var isActive = item.classList.contains('active');
+
+                // Collapse siblings
+                Array.from(item.parentElement.children)
+                    .filter(function (i) { return i !== item && i.classList.contains('menu__item'); })
+                    .forEach(collapseItem);
+
+                if (isActive) {
+                    collapseItem(item);
+                } else {
+                    expandItem(item, submenu);
+                }
+            });
+        });
+
+        function expandItem(item, submenu) {
+            submenu.style.display = 'block';
+            var height = submenu.scrollHeight;
+            submenu.style.maxHeight = '0';
+            submenu.style.opacity = '0';
+
+            requestAnimationFrame(function () {
+                submenu.style.maxHeight = height + 'px';
+                submenu.style.opacity = '1';
+                item.classList.add('active');
+
+                var toggle = item.querySelector(':scope > .menu__top .menu__toggle');
+                if (toggle) toggle.textContent = '−';
+            });
+
+            var cleanup = function () {
+                if (item.classList.contains('active')) submenu.style.maxHeight = 'none';
+                submenu.removeEventListener('transitionend', cleanup);
+            };
+            submenu.addEventListener('transitionend', cleanup);
+        }
+
+        function collapseItem(item) {
+            var submenu = item.querySelector(':scope > .menu__bottom');
+            if (!submenu || !item.classList.contains('active')) return;
+
+            var height = submenu.scrollHeight;
+            submenu.style.maxHeight = height + 'px';
+            submenu.offsetHeight;
+
+            requestAnimationFrame(function () {
+                submenu.style.maxHeight = '0';
+                submenu.style.opacity = '0';
+                item.classList.remove('active');
+
+                var toggle = item.querySelector(':scope > .menu__top .menu__toggle');
+                if (toggle) toggle.textContent = '+';
+            });
+
+            // Collapse nested children
+            item.querySelectorAll(':scope .menu__item.active').forEach(function (nested) {
+                var nestedSub = nested.querySelector(':scope > .menu__bottom');
+                if (nestedSub) {
+                    nestedSub.style.maxHeight = '0';
+                    nestedSub.style.opacity = '0';
+                }
+                nested.classList.remove('active');
+
+                var t = nested.querySelector(':scope > .menu__top .menu__toggle');
+                if (t) t.textContent = '+';
+            });
+        }
+    }
+
+    menuSwitch();
+
+    // Drag & drop sorting (each level separately)
+    document.querySelectorAll('ul.menu, ul.menu__bottom').forEach(function (ul) {
+        new Sortable(ul, {
+            animation: 150,
+            group: { name: 'nested', pull: false, put: false },
+            handle: '.menu__top',
+            draggable: '> li.menu__item',
+            onEnd: function () {
+                var order = [];
+                ul.querySelectorAll(':scope > li.menu__item').forEach(function (li, index) {
+                    order.push({ id: Number(li.dataset.id), sort_order: index + 1 });
+                });
+
+                fetch('/admin/menus/sort-order', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: csrfHeaders({ 'Content-Type': 'application/json' }),
+                    body: JSON.stringify({ order: order })
+                });
+            }
+        });
+    });
+
+    // Delete modal
+    $(document).on('click', '.delete-btn', function (e) {
+        e.preventDefault();
+        $('#deleteForm').attr('action', $(this).data('url'));
+        $('#deleteModal').modal('show');
+    });
+</script>
+{{ end }}

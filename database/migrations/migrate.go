@@ -8,6 +8,11 @@ import (
 func Refresh() {
 	query := `
 	DROP TABLE IF EXISTS 
+		settings,
+		langs,
+		menu_settings,
+		menu_images,
+		menus,
 		post_images,
 		posts,
 		role_permissions,

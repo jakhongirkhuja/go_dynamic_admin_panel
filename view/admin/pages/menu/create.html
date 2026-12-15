@@ -1,0 +1,265 @@
+{{ define "content" }}
+{{ $f := .form }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-left mb-0">Добавить</h2>
+                        <div class="breadcrumb-wrapper col-12">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                                <li class="breadcrumb-item"><a href="/menus">Меню</a></li>
+                                <li class="breadcrumb-item"><a href="#" onclick="history.go(-1)">Назад</a></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ .Error }}</div>
+            {{ end }}
+
+            <section class="langs-edit">
+                <form action="{{ $f.Action }}" method="POST" enctype="multipart/form-data">
+                    {{ if .csrf_token }}
+                    <input type="hidden" name="csrf_token" value="{{ .csrf_token }}">
+                    {{ end }}
+
+                    <div class="row">
+                        <!-- Переводимые поля: по вкладке на язык -->
+                        <div class="col-12 mt-3">
+                            <ul class="nav nav-tabs mb-2" role="tablist">
+                                {{ range $i, $l := $f.Langs }}
+                                <li class="nav-item fx align-items-center">
+                                    <a class="nav-link {{ if eq $i 0 }}active{{ end }}" data-toggle="tab"
+                                        href="#lang{{ $l.Code }}">
+                                        {{ if $l.Flag }}<img src="{{ $l.Flag }}" class="size_small" alt="flag">{{ end }}
+                                        {{ $l.Name }}
+                                    </a>
+                                </li>
+                                {{ end }}
+                            </ul>
+
+                            <div class="tab-content">
+                                {{ range $i, $l := $f.Langs }}
+                                <div class="tab-pane {{ if eq $i 0 }}active{{ end }}" id="lang{{ $l.Code }}">
+                                    {{ range $l.Fields }}
+                                    {{ template "menu-create-field" . }}
+                                    {{ end }}
+                                </div>
+                                {{ end }}
+                            </div>
+                        </div>
+
+                        <!-- Непереводимые поля -->
+                        <div class="col-12">
+                            <hr>
+                            {{ range $f.Common }}
+                            {{ template "menu-create-field" . }}
+                            {{ end }}
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-group menu-parent-field" id="menu-parent-field">
+                                        <label for="menu-parent">Kategoriya</label>
+                                        <select id="menu-parent" name="parent_id" class="form-control">
+                                            <option value=""></option>
+                                            {{ range $f.Parents }}
+                                            <option value="{{ .ID }}" {{ if .Selected }} selected{{ end }}>{{ .Title }}
+                                            </option>
+                                            {{ end }}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label>Type</label>
+                                        <select name="type" class="form-control" id="menu-type" required>
+                                            {{ range $f.Types }}
+                                            <option value="{{ .Value }}" {{ if .Selected }} selected{{ end }}>{{ .Label
+                                                }}</option>
+                                            {{ end }}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12" id="menu-slug">
+                                    <div class="form-group">
+                                        <label>Slug</label>
+                                        <input type="text" name="slug" class="form-control slug" value="{{ $f.Slug }}">
+                                    </div>
+                                </div>
+
+                                <div class="col-12" id="menu-url">
+                                    <div class="form-group">
+                                        <label>URL</label>
+                                        <input type="text" name="url" class="form-control" value="{{ $f.URL }}">
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <div class="form-group">
+                                        <label>Icon</label>
+                                        <input type="text" name="icon" class="form-control" value="{{ $f.Icon }}">
+                                    </div>
+                                </div>
+
+                                <div class="form-group">
+                                    <a href="#myModal" role="button" class="btn btn-info waves-effect waves-light"
+                                        data-toggle="modal">
+                                        <i class="feather icon-image"></i> Фото
+                                    </a>
+                                </div>
+
+                                <div class="col-4">
+                                    <div class="form-check">
+                                        <div class="custom-control custom-switch mb-1">
+                                            <p class="mb-0">QuickLink</p>
+                                            <input type="checkbox" class="custom-control-input" name="test"
+                                                id="customSwitchTest" {{ if $f.QuickLink }} checked{{ end }}>
+                                            <label class="custom-control-label" for="customSwitchTest"></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-check">
+                                        <div class="custom-control custom-switch mb-1">
+                                            <p class="mb-0">Show Admin</p>
+                                            <input type="checkbox" class="custom-control-input" name="show_admin"
+                                                id="customSwitchShowAdmin" {{ if $f.ShowAdmin }} checked{{ end }}>
+                                            <label class="custom-control-label" for="customSwitchShowAdmin"></label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-check">
+                                        <div class="custom-control custom-switch custom-switch-success mb-1">
+                                            <p class="mb-0">Status</p>
+                                            <input type="checkbox" class="custom-control-input" name="status"
+                                                id="customSwitchStatus" {{ if $f.Status }} checked{{ end }}>
+                                            <label class="custom-control-label" for="customSwitchStatus"></label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12 d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-secondary"
+                                onclick="history.back()">Назад</button>
+                            <button type="submit" class="btn btn-primary px-3">Сохранить</button>
+                        </div>
+                    </div>
+
+                    <input type="file" style="display: none" multiple name="images[]">
+                    <input type="hidden" name="main_image">
+                    <input type="hidden" id="delete-route" value="/menus/images/delete">
+                    <input type="hidden" id="slug" value="menu">
+                    <input type="hidden" id="auto-slug" value="{{ if $f.AutoSlug }}1{{ end }}">
+
+                </form>
+                {{ template "admin/components/modal" . }}
+            </section>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+{{/* Одно динамическое поле (аналог блока @if($setting->type == ...)) */}}
+{{ define "menu-create-field" }}
+<div class="form-group">
+    <label>{{ .Label }}</label>
+    {{ if or (eq .Type "textarea") (eq .Type "textarea-editor") }}
+    {{ $cls := "form-control" }}{{ if eq .Type "textarea-editor" }}{{ $cls = "form-control summernote" }}{{ end }}
+    <textarea class="{{ $cls }}"
+        name="{{ .Name }}">{{ .Value }}</textarea>
+    {{ else if eq .Type "datetime-local" }}
+    <input type="datetime-local" class="form-control" name="{{ .Name }}" value="{{ .Value }}">
+    {{ else if eq .Type "select" }}
+    {{ $v := .Value }}
+    <select class="form-control" name="{{ .Name }}">
+        {{ range .Options }}
+        <option value="{{ . }}" {{ if eq . $v }} selected{{ end }}>{{ . }}</option>
+        {{ end }}
+    </select>
+    {{ else }}
+    {{ $t := "text" }}{{ if eq .Type "number" }}{{ $t = "number" }}{{ end }}
+    <input type="{{ $t }}" class="form-control" name="{{ .Name }}"
+        value="{{ .Value }}">
+    {{ end }}
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+<script>
+    const TRANSLIT = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'yo', ж: 'zh', з: 'z', и: 'i', й: 'y', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'u', ф: 'f', х: 'kh', ц: 'ts', ч: 'ch', ш: 'sh', щ: 'shch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'yu', я: 'ya', ў: 'o', қ: 'q', ғ: 'g', ҳ: 'h' };
+    function slugify(s) {
+        return s.toLowerCase().split('').map(function (ch) { return ch in TRANSLIT ? TRANSLIT[ch] : ch; }).join('')
+            .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    }
+
+
+    document.addEventListener('input', function (e) {
+        if (e.target.classList.contains('slug')) {
+            e.target.value = e.target.value
+                .toLowerCase()
+                .replace(/\s+/g, '_')
+                .replace(/[^a-z0-9_]/g, '_');
+        }
+    });
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const typeSelect = document.getElementById('menu-type');
+        const slugBlock = document.getElementById('menu-slug');
+        const urlBlock = document.getElementById('menu-url');
+
+
+        function toggleFields() {
+            const type = typeSelect.value;
+            slugBlock.style.display = type === 'page' ? 'block' : 'none';
+            urlBlock.style.display = type === 'url' ? 'block' : 'none';
+        }
+        typeSelect.addEventListener('change', toggleFields);
+        toggleFields();
+
+        if (document.getElementById('auto-slug').value === '1') {
+
+        const firstInput = document.querySelector('.tab-content input');
+        const slugInput = document.querySelector('#menu-slug input');
+        if (firstInput && slugInput) {
+            function fillSlug() {
+                slugInput.value = typeSelect.value === 'page' ? slugify(firstInput.value) : '';
+            }
+            firstInput.addEventListener('input', fillSlug);
+            typeSelect.addEventListener('change', function () {
+                if (typeSelect.value === 'page' && !slugInput.value) fillSlug();
+            });
+        }
+        }
+
+        // select2 для родителя
+        if (window.jQuery && jQuery.fn.select2) {
+            jQuery('#menu-parent').select2({
+                width: '100%',
+                placeholder: 'Select category',
+                allowClear: true,
+                dropdownParent: jQuery('#menu-parent-field')
+            });
+        }
+    });
+</script>
+{{ end }}

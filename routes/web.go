@@ -2,6 +2,7 @@ package routes
 
 import (
 	indexController "DynamicAdmin/app/controller"
+	"DynamicAdmin/app/helpers"
 	"html/template"
 	"os"
 	"path/filepath"
@@ -24,7 +25,7 @@ func SetupRouter() *gin.Engine {
 }
 
 func loadTemplates(root string) *template.Template {
-	tmpl := template.New("")
+	tmpl := template.New("").Funcs(helpers.FuncMap())
 	err := filepath.Walk(root, func(path string, info os.FileInfo, err error) error {
 		if err != nil {
 			return err

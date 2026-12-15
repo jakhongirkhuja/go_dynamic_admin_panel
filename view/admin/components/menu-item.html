@@ -1,0 +1,45 @@
+{{/* Пункт меню в sidebar (аналог admin/components/menu-item.blade.php). Вызов: {{ template "admin/components/menu-item"
+(dict ...) }} */}}
+{{ define "admin/components/menu-item" }}
+{{ $menu := .Menu }}
+{{ $path := .CurrentPath }}
+{{ $slug := .Slug }}
+{{ if $menu.ShowAdmin }}
+{{ $currentSlug := $menu.Slug }}
+{{ if not $currentSlug }}{{ $currentSlug = $slug }}{{ end }}
+{{ $route := "#" }}
+{{ $icon := "icon-menu" }}
+{{ if and (eq $menu.Type "page") $menu.Slug }}
+{{ $route = printf "/admin/pages/%s/section/%d/items" $menu.Slug $menu.ID }}
+{{ $icon = "icon-globe" }}
+{{ else if and (eq $menu.Type "section") $currentSlug }}
+{{ $route = printf "/admin/pages/%s/section/%d/items" $currentSlug $menu.ID }}
+{{ $icon = "icon-circle" }}
+{{ else if and (eq $menu.Type "url") $menu.URL }}
+{{ $route = $menu.URL }}
+{{ $icon = "icon-external-link" }}
+{{ else if eq $menu.Type "category" }}
+{{ $icon = "corner-down-right" }}
+{{ end }}
+{{ if $menu.Icon }}{{ $icon = $menu.Icon }}{{ end }}
+<li class="nav-item {{ if $menu.Children }}has-sub{{ end }} {{ if eq $path $route }}active{{ end }}">
+    {{ if not $menu.Children }}
+    <a href="{{ $route }}" {{ if eq $menu.Type "url" }}target="_blank" {{ end }}>
+        <i class="feather {{ $icon }}"></i>
+        <span class="menu-title">{{ SectionValue $menu.Data "title" }}</span>
+    </a>
+    {{ else }}
+    <a href="javascript:void(0)">
+        <i class="feather {{ $icon }}"></i>
+        <span class="menu-title">{{ SectionValue $menu.Data "title" }}</span>
+    </a>
+
+    <ul class="menu-content">
+        {{ range $menu.Children }}
+        {{ template "admin/components/menu-item" (menuItemArgs . $path $currentSlug) }}
+        {{ end }}
+    </ul>
+    {{ end }}
+</li>
+{{ end }}
+{{ end }}

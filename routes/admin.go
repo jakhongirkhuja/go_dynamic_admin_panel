@@ -38,5 +38,22 @@ func registerAdminRoutes(r *gin.Engine) {
 			langs.POST("/:id/update", controller.UpdateLang)
 			langs.POST("/:id/delete", controller.DeleteLang)
 		}
+		menus := admin.Group("/menus")
+		{
+			menus.GET("", controller.IndexMenus)
+			menus.GET("/new", controller.ShowCreateMenuForm)
+			menus.GET("/create", controller.ShowCreateMenuForm)
+			menus.GET("/settings", controller.MenuSettings)
+			menus.POST("/settings", controller.UpdateMenuSettings)
+			menus.POST("", controller.CreateMenu)
+			menus.POST("/sort-order", controller.UpdateMenusSortOrder) // новое (drag-and-drop)
+			menus.POST("/images/delete", controller.DeleteMenuImage)   // новое
+			menus.GET("/:id", controller.ShowMenu)
+			menus.GET("/:id/edit", controller.ShowEditMenuForm)
+			menus.POST("/:id/update", controller.UpdateMenu)
+			menus.POST("/:id/delete", controller.DeleteMenu)
+			menus.POST("/:id/status", controller.UpdateMenuStatus) // новое (переключатель)
+			menus.POST("/:id/sort", controller.UpdateMenuSort)     // новое
+		}
 	}
 }

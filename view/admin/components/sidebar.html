@@ -1,7 +1,15 @@
 {{ define "admin/components/sidebar" }}
+{{ $path := .CurrentPath }}
+{{ $aUsers := eq $path "/admin/users" }}
+{{ $aRoles := eq $path "/admin/roles" }}
+{{ $aLangs := eq $path "/admin/langs" }}
+{{ $aList := eq $path "/admin/content/list" }}
+{{ $aCountry := eq $path "/admin/content/country" }}
+{{ $aSocial := eq $path "/admin/social-links" }}
+{{ $aSupports := eq $path "/admin/supports/index/form" }}
 <div class="main-menu menu-fixed menu-dark menu-accordion menu-shadow" data-scroll-to-active="true">
     <div class="navbar-header">
-        <a class="navbar-brand" href="{{ .routes.admin_index }}">
+        <a class="navbar-brand" href="/admin">
 
         </a>
     </div>
@@ -9,95 +17,62 @@
     <div class="main-menu-content">
 
         <ul class="navigation navigation-main" id="main-menu-navigation" data-menu="menu-navigation">
-            {{ if and .user .user.IsAdministrator }}
-            <li class="nav-item">
-                <a href="#"><i class="feather icon-user"></i><span class="menu-title" data-i18n="User">{{ .labels.admin
-                        }}</span></a>
+            <li class=" nav-item ">
+                <a href="#"><i class="feather icon-user"></i><span class="menu-title" data-i18n="User">Admin</span></a>
                 <ul class="menu-content">
-                    <li class="{{ if eq .current_route " admin.users" }}active{{ end }}">
-                        <a href="{{ .routes.admin_users }}">
-                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="List">{{ .labels.users
-                                }}</span>
-                        </a>
+                    <li class="{{ if $aUsers }}active{{ end }}">
+                        <a href="/admin/users">
+                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="List">Users</span></a>
                     </li>
-                    <li class="{{ if eq .current_route " admin.roles" }}active{{ end }}">
-                        <a href="{{ .routes.admin_roles }}">
-                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="View">{{ .labels.roles
-                                }}</span>
-                        </a>
+                    <li class="{{ if $aRoles }}active{{ end }}">
+                        <a href="/admin/roles"><i class="feather icon-circle"></i><span class="menu-item"
+                                data-i18n="View">Roles</span></a>
                     </li>
                 </ul>
             </li>
+
+            <li class=" nav-item">
+                <a href="/admin/menus"><i class="feather icon-circle"></i><span class="menu-item"
+                        data-i18n="Shop">Меню</span></a>
+            </li>
+
+            <li class=" nav-item "><a href="#"><i class="feather icon-settings"></i><span class="menu-title"
+                        data-i18n="User">Настройки</span></a>
+                <ul class="menu-content">
+                    <li class="{{ if $aLangs }}active{{ end }}">
+                        <a href="/admin/langs"><i class="feather icon-circle"></i><span class="menu-item"
+                                data-i18n="View">Lang</span></a>
+                    </li>
+                    <li class="{{ if $aList }}active{{ end }}">
+                        <a href="/admin/content/list"><i class="feather icon-circle"></i><span class="menu-item"
+                                data-i18n="List">Список</span></a>
+                    </li>
+                    <li class="{{ if $aCountry }}active{{ end }}">
+                        <a href="/admin/content/country"><i class="feather icon-circle"></i><span class="menu-item"
+                                data-i18n="List">Государство</span></a>
+                    </li>
+                    <li class="{{ if $aSocial }}active{{ end }}">
+                        <a href="/admin/social-links"><i class="feather icon-circle"></i><span class="menu-item"
+                                data-i18n="View">Соц сети</span></a>
+                    </li>
+                </ul>
+            </li>
+
+            <li class=" navigation-header"><span>Sahifalar</span>
+            </li>
+
+            {{ range .globalmenus }}
+            {{ template "admin/components/menu-item" (menuItemArgs . $path "") }}
             {{ end }}
 
-            <li class="nav-item {{ if eq .current_route " admin.menu_main.index" }}active{{ end }}">
-                <a href="{{ .routes.admin_menu_main }}">
-                    <i class="feather icon-circle"></i><span class="menu-item" data-i18n="Shop">{{ .labels.menu
-                        }}</span>
+            <li class=" navigation-header"><span>Formalar</span>
+            </li>
+
+            <li class="nav-item {{ if $aSupports }}active{{ end }}">
+                <a href="/admin/supports/index/form"><i class="feather icon-mail "></i>
+                    <span class="menu-item" data-i18n="View">Contacts</span>
                 </a>
             </li>
-
-            <li class="nav-item">
-                <a href="#"><i class="feather icon-settings"></i><span class="menu-title" data-i18n="User">{{
-                        .labels.settings }}</span></a>
-                <ul class="menu-content">
-                    {{ if and .user .user.IsAdministrator }}
-                    <li class="{{ if eq .current_route " langs.index" }}active{{ end }}">
-                        <a href="{{ .routes.langs_index }}">
-                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="View">{{ .labels.lang
-                                }}</span>
-                        </a>
-                    </li>
-                    {{ end }}
-                    <li class="{{ if and (eq .current_route " admin.content.index") (eq .current_category "list" )
-                        }}active{{ end }}">
-                        <a href="{{ .routes.admin_content_list }}">
-                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="List">{{ .labels.list
-                                }}</span>
-                        </a>
-                    </li>
-                    <li class="{{ if and (eq .current_route " admin.content.index") (eq .current_category "country" )
-                        }}active{{ end }}">
-                        <a href="{{ .routes.admin_content_country }}">
-                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="List">{{
-                                .labels.country }}</span>
-                        </a>
-                    </li>
-                    <li class="{{ if eq .current_route " social_links.index" }}active{{ end }}">
-                        <a href="{{ .routes.social_links_index }}">
-                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="View">{{
-                                .labels.social_links }}</span>
-                        </a>
-                    </li>
-                </ul>
-            </li>
-
-            <li class="navigation-header"><span>{{ .labels.pages }}</span></li>
-
-
-            <li class="navigation-header"><span>{{ .labels.forms }}</span></li>
-
-            <!--
-            <li class="nav-item {{ if and (eq .current_route "admin.supports") (eq .current_type "form") }}active{{ end }}">
-                <a href="{{ .routes.admin_supports_form }}"><i class="feather icon-mail"></i>
-                    <span class="menu-item" data-i18n="View">Aloqa</span>
-                </a>
-            </li>
-            -->
-            <li class="nav-item {{ if and (eq .current_route " admin.supports") (eq .current_type "form" ) }}active{{
-                end }}">
-                <a href="{{ .routes.admin_supports_form }}">
-                    <i class="feather icon-mail"></i>
-                    <span class="menu-item" data-i18n="View">{{ .labels.contacts }}</span>
-                </a>
-            </li>
-            <!--
-            <li class="nav-item {{ if and (eq .current_route "admin.supports") (eq .current_type "participation") }}active{{ end }}">
-                <a href="{{ .routes.admin_supports_participation }}"><i class="feather icon-mail"></i>
-                    <span class="menu-item" data-i18n="View">Ishtirok etuvchilar</span>
-                </a>
-            </li>
-            -->
         </ul>
     </div>
 </div>
