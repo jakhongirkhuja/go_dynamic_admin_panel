@@ -305,3 +305,9 @@ func randomName() string {
 	_, _ = rand.Read(b)
 	return hex.EncodeToString(b)
 }
+
+var ContentImageStore = imageStore{
+	Dir: "contents", IDParam: "id", ModalKey: "content",
+	Add: models.AddContentImage, SetMain: models.SetMainContentImage,
+	Reorder: models.ReorderContentImages, Delete: models.DeleteContentImages,
+}

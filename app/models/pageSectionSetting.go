@@ -8,8 +8,14 @@ import (
 	"strings"
 )
 
-// RelationTypeMenu is the only relation target for now: the sections of another page menu.
-const RelationTypeMenu = "menu"
+// A relation field points at the sections of a page menu, or at the items of a content category.
+const (
+	RelationTypeMenu    = "menu"
+	RelationTypeContent = "content"
+
+	// ContentRelationPrefix marks a content category in MenuSettingInput.Relation ("content:list").
+	ContentRelationPrefix = "content:"
+)
 
 // GetPageSectionSettings returns the form fields of one menu (page), ordered by sort_order.
 // It reuses MenuSettingInput: the columns are the same (key, label, type, options, flags),
@@ -17,7 +23,8 @@ const RelationTypeMenu = "menu"
 func GetPageSectionSettings(menuID int64) ([]MenuSettingInput, error) {
 	rows, err := config.DB.Query(`
 		SELECT id, key, label, type, sort_order, COALESCE(options::text, ''), required, is_translatable,
-			COALESCE(relation, ''), COALESCE(selection_type, '')
+			COALESCE(CASE WHEN relation_table_name = 'content' THEN 'content:' || relation ELSE relation END, ''),
+			COALESCE(selection_type, '')
 		FROM page_section_settings
 		WHERE menu_id = $1
 		ORDER BY sort_order ASC, id ASC
@@ -67,6 +74,9 @@ func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
 		var relation, relationTable, selection any
 		if it.Type == "relation" {
 			relation, relationTable, selection = it.Relation, RelationTypeMenu, it.SelectionType
+			if category, ok := strings.CutPrefix(it.Relation, ContentRelationPrefix); ok {
+				relation, relationTable = category, RelationTypeContent
+			}
 		}
 
 		if it.ID > 0 {

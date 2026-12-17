@@ -1,0 +1,61 @@
+{{ define "content" }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="col-12 mb-2">
+                <h2 class="content-header-title float-left mb-0">Изменить пользователя</h2>
+            </div>
+        </div>
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ .Error }}</div>
+            {{ end }}
+            <div class="card">
+                <div class="card-body">
+                    <form action="{{ .Action }}" method="POST" autocomplete="off">
+                        {{ $u := .User }}
+                        <div class="row">
+                            <div class="col-md-6 form-group">
+                                <label for="username">Логин</label>
+                                <input type="text" class="form-control" id="username" name="username" value="{{ $u.Username }}" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="password">Пароль</label>
+                                <input type="password" class="form-control" id="password" name="password" autocomplete="new-password" >
+                                <small class="text-muted">Оставьте пустым, чтобы не менять</small>
+                            </div>
+                            <div class="col-md-12 form-group">
+                                <label for="name">Имя</label>
+                                <input type="text" class="form-control" id="name" name="name" value="{{ $u.Name }}" required>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="status">Статус</label>
+                                <select class="form-control" id="status" name="status">
+                                    <option value="1">Активен</option>
+                                    <option value="0" {{ if not $u.Status }}selected{{ end }}>Не активен</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 form-group">
+                                <label for="role_id">Роль</label>
+                                <select class="form-control" id="role_id" name="role_id" required>
+                                    {{ range .Roles }}
+                                    <option value="{{ .ID }}" {{ if eq .ID $u.RoleID }}selected{{ end }}>{{ .Name }}</option>
+                                    {{ end }}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-12 d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Назад</button>
+                                <button type="submit" class="btn btn-primary px-3">Обновить</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}

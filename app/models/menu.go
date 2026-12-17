@@ -179,6 +179,11 @@ func CreateMenu(m *Menu, data map[string]any) (int64, error) {
 		return 0, err
 	}
 
+	// the admin role may do everything in a new menu
+	if err := grantAdminMenuTx(tx, m.ID); err != nil {
+		return 0, err
+	}
+
 	if err := saveMenuDataTx(tx, m.ID, data); err != nil {
 		return 0, err
 	}

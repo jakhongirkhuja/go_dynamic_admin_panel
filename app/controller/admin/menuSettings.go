@@ -206,6 +206,15 @@ func relationMenuOptions(excludeID int64) []relationMenuOption {
 		}
 		out = append(out, relationMenuOption{Slug: m.Slug, Title: menuTitle(m)})
 	}
+
+	// content categories can be targets too (value "content:<category>")
+	categories, err := models.GetContentCategories()
+	if err != nil {
+		log.Printf("relationMenuOptions categories error: %v", err)
+	}
+	for _, category := range categories {
+		out = append(out, relationMenuOption{Slug: models.ContentRelationPrefix + category, Title: "Content: " + category})
+	}
 	return out
 }
 

@@ -146,7 +146,6 @@
 {{ define "section-edit-relation" }}
 <div class="form-group">
     <label>{{ .Label }}</label>
-    <input type="hidden" name="relations[{{ .Key }}][table]" value="menu">
     {{ if .Multiple }}
     <p class="text-muted mb-0">All items of the linked page are used automatically.</p>
     {{ else }}

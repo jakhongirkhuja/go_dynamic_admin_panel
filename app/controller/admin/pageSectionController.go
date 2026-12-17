@@ -360,26 +360,7 @@ func renderSectionForm(c *gin.Context, status int, page string, ctx sectionConte
 		AutoSlug:  section.Slug == "", // fill from the title only while no slug exists
 	}
 
-	for _, l := range langs {
-		lv := menuLangView{Code: l.Code, Name: l.Name, Flag: l.FlagIcon}
-		for _, s := range settings {
-			if s.IsTranslatable && s.Type != "relation" {
-				lv.Fields = append(lv.Fields, menuFieldView{
-					Label: s.Label, Name: translatedFieldName(l.Code, s.Key),
-					Type: s.Type, Options: s.Options, Value: tr[l.Code][s.Key],
-				})
-			}
-		}
-		form.Langs = append(form.Langs, lv)
-	}
-	for _, s := range settings {
-		if !s.IsTranslatable && s.Type != "relation" {
-			form.Common = append(form.Common, menuFieldView{
-				Label: s.Label, Name: s.Key, Type: s.Type, Options: s.Options, Value: common[s.Key],
-			})
-		}
-	}
-
+	form.Langs, form.Common = buildFieldViews(langs, settings, tr, common)
 	form.Relations = buildRelationViews(settings, section.Data)
 
 	images := []models.PageSectionImage{}
@@ -433,36 +414,13 @@ func sectionFieldValues(data map[string]any) (map[string]map[string]string, map[
 	return tr, common
 }
 
-// parseSectionFields reads translations[<locale>][<key>] and the common fields defined in the page settings.
+// parseSectionFields reads the fields defined in the page settings.
 func parseSectionFields(c *gin.Context, menuID int64) (map[string]map[string]string, map[string]string) {
-	tr := map[string]map[string]string{}
-	common := map[string]string{}
-
-	langs, err := models.GetAllLangs()
-	if err != nil {
-		log.Printf("parseSectionFields langs error: %v", err)
-	}
 	settings, err := models.GetPageSectionSettings(menuID)
 	if err != nil {
 		log.Printf("parseSectionFields settings error: %v", err)
 	}
-
-	for _, s := range settings {
-		if s.Type == "relation" {
-			continue // relation fields are read by parseSectionRelations
-		}
-		if !s.IsTranslatable {
-			common[s.Key] = c.PostForm(s.Key)
-			continue
-		}
-		for _, l := range langs {
-			if tr[l.Code] == nil {
-				tr[l.Code] = map[string]string{}
-			}
-			tr[l.Code][s.Key] = c.PostForm(translatedFieldName(l.Code, s.Key))
-		}
-	}
-	return tr, common
+	return parseFields(c, settings)
 }
 
 func bindSection(c *gin.Context, menuID, id int64) models.PageSection {
@@ -505,8 +463,7 @@ type sectionRelationChoice struct {
 type sectionRelationView struct {
 	Label    string
 	Key      string
-	Multiple bool  // selection_type "multiple": nothing to pick, the whole menu is linked
-	MenuID   int64 // the related menu
+	Multiple bool // selection_type "multiple": nothing to pick, the whole menu is linked
 	Choices  []sectionRelationChoice
 }
 
@@ -521,14 +478,6 @@ func buildRelationViews(settings []models.MenuSettingInput, data map[string]any)
 		}
 		v := sectionRelationView{Label: s.Label, Key: s.Key, Multiple: s.SelectionType == "multiple"}
 
-		menuID, err := models.GetMenuIDBySlug(s.Relation)
-		if err != nil {
-			log.Printf("relation %q: menu %q not found: %v", s.Key, s.Relation, err)
-			views = append(views, v)
-			continue
-		}
-		v.MenuID = menuID
-
 		if !v.Multiple {
 			picked := map[int64]bool{}
 			entry, _ := saved[s.Key].(map[string]any)
@@ -538,17 +487,9 @@ func buildRelationViews(settings []models.MenuSettingInput, data map[string]any)
 					picked[int64(f)] = true
 				}
 			}
-
-			sections, err := models.GetPageSections(menuID)
-			if err != nil {
-				log.Printf("relation %q sections error: %v", s.Key, err)
-			}
-			for _, sec := range sections {
-				title := fmt.Sprint(helpers.SectionValue(sec.Data, "title"))
-				if title == "" || title == "<nil>" {
-					title = fmt.Sprintf("#%d", sec.ID)
-				}
-				v.Choices = append(v.Choices, sectionRelationChoice{ID: sec.ID, Title: title, Selected: picked[sec.ID]})
+			for _, choice := range relationChoices(s.Relation) {
+				choice.Selected = picked[choice.ID]
+				v.Choices = append(v.Choices, choice)
 			}
 		}
 		views = append(views, v)
@@ -556,8 +497,46 @@ func buildRelationViews(settings []models.MenuSettingInput, data map[string]any)
 	return views
 }
 
-// parseSectionRelations reads relations[<key>][id][] for every "relation" setting.
-// Stored as {"<key>": {"table": "menu", "id": [..]}} or, for "multiple", {"table": "menu", "menu_id": N}.
+// relationChoices lists what a relation can pick: the items of a content category ("content:<category>")
+// or the sections of a page menu (menu slug).
+func relationChoices(relation string) []sectionRelationChoice {
+	choices := []sectionRelationChoice{}
+	add := func(id int64, data map[string]any) {
+		title := fmt.Sprint(helpers.SectionValue(data, "title"))
+		if title == "" || title == "<nil>" {
+			title = fmt.Sprintf("#%d", id)
+		}
+		choices = append(choices, sectionRelationChoice{ID: id, Title: title})
+	}
+
+	if category, ok := strings.CutPrefix(relation, models.ContentRelationPrefix); ok {
+		items, err := models.GetContents(category, "")
+		if err != nil {
+			log.Printf("relation content %q error: %v", category, err)
+		}
+		for _, item := range items {
+			add(item.ID, item.Data)
+		}
+		return choices
+	}
+
+	menuID, err := models.GetMenuIDBySlug(relation)
+	if err != nil {
+		log.Printf("relation menu %q not found: %v", relation, err)
+		return choices
+	}
+	sections, err := models.GetPageSections(menuID)
+	if err != nil {
+		log.Printf("relation menu %q sections error: %v", relation, err)
+	}
+	for _, sec := range sections {
+		add(sec.ID, sec.Data)
+	}
+	return choices
+}
+
+// parseSectionRelations reads relations[<key>][id][] for every "relation" setting. Stored as
+// {"<key>": {"table": "menu"|"content", "id": [..]}} or, for "multiple", with "menu_id" / "category" instead of "id".
 func parseSectionRelations(c *gin.Context, menuID int64) map[string]any {
 	out := map[string]any{}
 
@@ -569,13 +548,14 @@ func parseSectionRelations(c *gin.Context, menuID int64) map[string]any {
 		if s.Type != "relation" {
 			continue
 		}
+		category, isContent := strings.CutPrefix(s.Relation, models.ContentRelationPrefix)
 		entry := map[string]any{"table": models.RelationTypeMenu}
+		if isContent {
+			entry["table"] = models.RelationTypeContent
+		}
 
-		if s.SelectionType == "multiple" {
-			if id, err := models.GetMenuIDBySlug(s.Relation); err == nil {
-				entry["menu_id"] = id
-			}
-		} else {
+		switch {
+		case s.SelectionType != "multiple":
 			ids := []int64{}
 			for _, raw := range c.PostFormArray("relations[" + s.Key + "][id][]") {
 				if id, err := strconv.ParseInt(raw, 10, 64); err == nil && id > 0 {
@@ -583,6 +563,12 @@ func parseSectionRelations(c *gin.Context, menuID int64) map[string]any {
 				}
 			}
 			entry["id"] = ids
+		case isContent:
+			entry["category"] = category
+		default:
+			if id, err := models.GetMenuIDBySlug(s.Relation); err == nil {
+				entry["menu_id"] = id
+			}
 		}
 		out[s.Key] = entry
 	}

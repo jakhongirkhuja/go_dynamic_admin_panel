@@ -4,12 +4,13 @@ import "log"
 
 func Run() {
 	seedRoles()
-	seedPermissions()
-	seedRolePermissions()
 	seedUsers()
 	seedPosts()
 	seedPostImages()
 	seedLangs()
 	seedMenuSettings()
+	seedContentSettings()
+	seedCountries()
+	seedAdminPermissions()
 	log.Println("All seeders completed successfully!")
 }

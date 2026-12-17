@@ -8,6 +8,9 @@ import (
 func Refresh() {
 	query := `
 	DROP TABLE IF EXISTS 
+		content_images,
+		content_settings,
+		contents,
 		socials,
 		page_section_images,
 		page_section_settings,
@@ -19,6 +22,7 @@ func Refresh() {
 		menus,
 		post_images,
 		posts,
+		role_menu_permissions,
 		role_permissions,
 		permissions,
 		users,
@@ -32,13 +36,12 @@ func Refresh() {
 	log.Println("All tables dropped successfully!")
 }
 func Run() {
-	createUsersTable()
 	createRolesTable()
-	createPermissionsTable()
-	createRolePermissionsTable()
+	createUsersTable()
 	createPostTable()
 	createPostImagesTable()
 	createMenusTable()
+	createRoleMenuPermissionsTable()
 	createMenuImagesTable()
 	createMenuSettingsTable()
 	createLangsTable()
@@ -47,5 +50,8 @@ func Run() {
 	createPageSectionSettingsTable()
 	createPageSectionImagesTable()
 	createSocialsTable()
+	createContentsTable()
+	createContentSettingsTable()
+	createContentImagesTable()
 	log.Println("All migrations completed successfully!")
 }

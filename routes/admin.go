@@ -12,8 +12,29 @@ func registerAdminRoutes(r *gin.Engine) {
 	admin := r.Group("/admin")
 	{
 		admin.GET("/", controller.Dashboard)
-		admin.GET("/users", controller.GetUsers)
-		admin.PATCH("/users/:id/role", controller.AssignRole)
+
+		users := admin.Group("/users")
+		{
+			users.GET("", controller.IndexUsers)
+			users.GET("/create", controller.ShowCreateUserForm)
+			users.POST("", controller.CreateUser)
+			users.GET("/:id/edit", controller.ShowEditUserForm)
+			users.POST("/:id/update", controller.UpdateUser)
+			users.POST("/:id/delete", controller.DeleteUser)
+			users.POST("/:id/status", controller.UpdateUserStatus)
+		}
+
+		roles := admin.Group("/roles")
+		{
+			roles.GET("", controller.IndexRoles)
+			roles.GET("/create", controller.ShowCreateRoleForm)
+			roles.POST("", controller.CreateRole)
+			roles.GET("/:id/edit", controller.ShowEditRoleForm)
+			roles.POST("/:id/update", controller.UpdateRole)
+			roles.POST("/:id/delete", controller.DeleteRole)
+			roles.POST("/:id/status", controller.UpdateRoleStatus)
+		}
+
 
 		posts := admin.Group("/posts")
 		{
@@ -71,6 +92,26 @@ func registerAdminRoutes(r *gin.Engine) {
 			socials.POST("/:id/update", controller.UpdateSocial)
 			socials.POST("/:id/delete", controller.DeleteSocial)
 			socials.POST("/:id/status", controller.UpdateSocialStatus)
+		}
+
+		contents := admin.Group("/content/:category")
+		{
+			contents.GET("", controller.IndexContents)
+			contents.GET("/create", controller.ShowCreateContentForm)
+			contents.POST("/store", controller.CreateContent)
+			contents.GET("/settings", controller.ContentSettings)
+			contents.POST("/settings", controller.UpdateContentSettings)
+
+			contents.GET("/item/:id/edit", controller.ShowEditContentForm)
+			contents.POST("/item/:id/update", controller.UpdateContent)
+			contents.POST("/item/:id/delete", controller.DeleteContent)
+			contents.POST("/item/:id/status", controller.UpdateContentStatus)
+
+			// called by the media modal (edit form)
+			contents.POST("/item/:id/images/upload", controller.ContentImageStore.UploadHandler)
+			contents.POST("/item/:id/images/order", controller.ContentImageStore.OrderHandler)
+			contents.POST("/item/:id/images/main", controller.ContentImageStore.MainHandler)
+			contents.POST("/item/:id/images/delete", controller.ContentImageStore.DeleteHandler)
 		}
 
 		// Sections of a page menu: /admin/pages/<slug>/section/<menu id>/...

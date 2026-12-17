@@ -5,28 +5,14 @@ import (
 	"log"
 )
 
-func seedRolePermissions() {
-	var count int
-	if err := config.DB.QueryRow("SELECT COUNT(*) FROM role_permissions").Scan(&count); err != nil {
-		log.Fatalf("Failed to count role_permissions: %v", err)
-	}
-	if count > 0 {
-		return
-	}
-
-	query := `
-	INSERT INTO role_permissions (role_id, permission_id) VALUES
-	-- Admin (role_id = 1) получает все права
-	(1, 1),
-	(1, 2),
-	(1, 3),
-	(1, 4),
-	(1, 5),
-	-- Editor (role_id = 2) получает права на работу с постами
-	(2, 3),
-	(2, 4);`
-
-	if _, err := config.DB.Exec(query); err != nil {
-		log.Fatalf("Failed to seed role_permissions: %v", err)
+// seedAdminPermissions gives the "admin" role full access to every menu that already exists.
+// New menus are granted to it when they are created.
+func seedAdminPermissions() {
+	_, err := config.DB.Exec(`
+		INSERT INTO role_menu_permissions (role_id, menu_id, can_read, can_create, can_update, can_delete)
+		SELECT r.id, m.id, TRUE, TRUE, TRUE, TRUE FROM roles r CROSS JOIN menus m WHERE r.name = 'admin'
+		ON CONFLICT DO NOTHING`)
+	if err != nil {
+		log.Fatalf("Failed to seed admin permissions: %v", err)
 	}
 }

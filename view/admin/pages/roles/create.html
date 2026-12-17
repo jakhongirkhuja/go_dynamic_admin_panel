@@ -1,0 +1,90 @@
+{{ define "content" }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="col-12 mb-2">
+                <h2 class="content-header-title float-left mb-0">Новая роль</h2>
+            </div>
+        </div>
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ .Error }}</div>
+            {{ end }}
+            <div class="card">
+                <div class="card-body">
+                    <form action="{{ .Action }}" method="POST" autocomplete="off">
+                        <div class="form-group">
+                            <label for="name">Название</label>
+                            <input type="text" class="form-control" id="name" name="name" value="{{ .Role.Name }}" required>
+                        </div>
+                        <label>Права по меню</label>
+                        <p class="text-muted">Отметка у родителя сразу ставится и снимается у всех его подпунктов.</p>
+                        <div class="table-responsive">
+                            <table class="table table-hover-animation mb-0" id="role-menus">
+                                <thead>
+                                    <tr>
+                                        <th>Меню</th>
+                                        <th class="text-center">Просмотр</th>
+                                        <th class="text-center">Создание</th>
+                                        <th class="text-center">Изменение</th>
+                                        <th class="text-center">Удаление</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {{ range .Menus }}
+                                    <tr class="role-row" data-id="{{ .ID }}" data-parent="{{ .ParentID }}">
+                                        <td class="pl-{{ .Depth }}">{{ .Title }}</td>
+                                        <td class="text-center"><input type="checkbox" data-perm="read" name="read[]" value="{{ .ID }}" {{ if .Perm.Read }}checked{{ end }}></td>
+                                        <td class="text-center"><input type="checkbox" data-perm="create" name="create[]" value="{{ .ID }}" {{ if .Perm.Create }}checked{{ end }}></td>
+                                        <td class="text-center"><input type="checkbox" data-perm="update" name="update[]" value="{{ .ID }}" {{ if .Perm.Update }}checked{{ end }}></td>
+                                        <td class="text-center"><input type="checkbox" data-perm="delete" name="delete[]" value="{{ .ID }}" {{ if .Perm.Delete }}checked{{ end }}></td>
+                                    </tr>
+                                    {{ else }}
+                                    <tr>
+                                        <td colspan="5" class="text-muted py-3">Меню пока нет.</td>
+                                    </tr>
+                                    {{ end }}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row mt-2">
+                            <div class="col-12 d-flex justify-content-between">
+                                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Назад</button>
+                                <button type="submit" class="btn btn-primary px-3">Сохранить</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+<script>
+    var table = document.getElementById('role-menus');
+
+    // ticking a row applies the same right to every sub-item below it
+    function children(id) {
+        return Array.prototype.filter.call(table.querySelectorAll('.role-row'), function (row) {
+            return row.dataset.parent === id;
+        });
+    }
+
+    function apply(row, perm, checked) {
+        row.querySelector('[data-perm="' + perm + '"]').checked = checked;
+        children(row.dataset.id).forEach(function (child) {
+            apply(child, perm, checked);
+        });
+    }
+
+    table.addEventListener('change', function (e) {
+        var perm = e.target.dataset.perm;
+        if (!perm) return;
+        apply(e.target.closest('.role-row'), perm, e.target.checked);
+    });
+</script>
+{{ end }}
