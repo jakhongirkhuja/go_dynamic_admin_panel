@@ -29,7 +29,6 @@
             <section class="langs-edit">
                 <form action="{{ $f.Action }}" method="POST" enctype="multipart/form-data">
                     <div class="row">
-                        <!-- Переводимые поля: по вкладке на язык -->
                         <div class="col-12 mt-1">
                             <ul class="nav nav-tabs" role="tablist">
                                 {{ range $i, $l := $f.Langs }}
@@ -54,7 +53,6 @@
                             </div>
                         </div>
 
-                        <!-- Непереводимые поля -->
                         <div class="col-12">
                             <hr>
                             {{ range $f.Common }}
@@ -119,7 +117,6 @@
 </div>
 {{ end }}
 
-{{/* Одно динамическое поле формы */}}
 {{ define "section-create-field" }}
 <div class="form-group">
     <label>{{ t .Label }}</label>
@@ -142,7 +139,6 @@
 </div>
 {{ end }}
 
-{{/* Поле-связь: секции другой страницы */}}
 {{ define "section-create-relation" }}
 <div class="form-group">
     <label>{{ t .Label }}</label>
@@ -160,7 +156,6 @@
 
 {{ define "scripts" }}
 <script>
-    // Slug field: lowercase latin, "_" between words
     document.addEventListener('input', function (e) {
         if (e.target.classList.contains('slug')) {
             e.target.value = e.target.value.toLowerCase().replace(/\s+/g, '_').replace(/[^a-z0-9_]/g, '_');
@@ -174,7 +169,6 @@
     }
 
     document.addEventListener('DOMContentLoaded', function () {
-        // slug is filled from the first field (title) while the item has no slug yet
         if (document.getElementById('auto-slug').value === '1') {
             const firstInput = document.querySelector('.tab-content input');
             const slugInput = document.querySelector('input.slug');

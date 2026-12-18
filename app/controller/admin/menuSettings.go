@@ -31,7 +31,7 @@ type menuSettingFieldView struct {
 	Index   any
 	Field   menuSettingFieldData
 	Context string
-	Menus   []relationMenuOption // page-section settings: menus a "relation" field can point at
+	Menus   []relationMenuOption
 }
 
 type menuSettingsPage struct {
@@ -74,7 +74,6 @@ func buildMenuSettingsPage(rows []models.MenuSettingInput) menuSettingsPage {
 			},
 		})
 	}
-	// blank row for the "Add field" button; the JS swaps __INDEX__-style indexes itself
 	page.TemplateField = menuSettingFieldView{
 		Index: "__INDEX__", Context: page.Context,
 		Field: menuSettingFieldData{Type: "text", Required: "on", IsTranslatable: "on"},
@@ -133,7 +132,6 @@ func UpdateMenuSettings(c *gin.Context) {
 	c.Redirect(http.StatusFound, menusBasePath+"/settings")
 }
 
-// parseSettingsForm reads fields[N][key|label|type|sort|options|relation|required|is_translatable|id] (shared by menu and page-section settings).
 func parseSettingsForm(c *gin.Context) []models.MenuSettingInput {
 	indexes := map[int]bool{}
 	for name := range c.Request.PostForm {
@@ -186,13 +184,11 @@ func parseSettingsForm(c *gin.Context) []models.MenuSettingInput {
 	return items
 }
 
-// relationMenuOption is one menu in the "relation" dropdown (value = menu slug).
 type relationMenuOption struct {
 	Slug  string
 	Title string
 }
 
-// relationMenuOptions lists the menus a relation field can point at: menus that have a slug, except the current one.
 func relationMenuOptions(excludeID int64) []relationMenuOption {
 	menus, err := models.GetAllMenus()
 	if err != nil {
@@ -207,7 +203,6 @@ func relationMenuOptions(excludeID int64) []relationMenuOption {
 		out = append(out, relationMenuOption{Slug: m.Slug, Title: menuTitle(m)})
 	}
 
-	// content categories can be targets too (value "content:<category>")
 	categories, err := models.GetContentCategories()
 	if err != nil {
 		log.Printf("relationMenuOptions categories error: %v", err)
@@ -218,7 +213,6 @@ func relationMenuOptions(excludeID int64) []relationMenuOption {
 	return out
 }
 
-// menuTitle is the menu's title in the default language, or "#id" when it has none.
 func menuTitle(m models.Menu) string {
 	if t := fmt.Sprint(helpers.SectionValue(m.Data, "title")); t != "" && t != "<nil>" {
 		return t

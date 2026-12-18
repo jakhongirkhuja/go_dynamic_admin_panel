@@ -5,8 +5,6 @@ import (
 	"log"
 )
 
-// seedAdminPermissions gives the "admin" role full access to every menu that already exists.
-// New menus are granted to it when they are created.
 func seedAdminPermissions() {
 	_, err := config.DB.Exec(`
 		INSERT INTO role_menu_permissions (role_id, menu_id, can_read, can_create, can_update, can_delete)

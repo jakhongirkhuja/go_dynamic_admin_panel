@@ -8,7 +8,7 @@ import (
 type PageSectionImage struct {
 	ID        int64  `json:"id"`
 	SectionID int64  `json:"page_section_id"`
-	Image     string `json:"image"` // path inside ./storage, e.g. page_section_images/abc.jpg
+	Image     string `json:"image"`
 	Type      string `json:"type"`
 	Size      int64  `json:"size"`
 	Main      bool   `json:"main"`
@@ -41,7 +41,6 @@ func GetPageSectionImages(sectionID int64) ([]PageSectionImage, error) {
 	return images, rows.Err()
 }
 
-// AddPageSectionImage inserts one uploaded file; main makes it the only main image of the section.
 func AddPageSectionImage(sectionID int64, path, mime string, size int64, main bool) (int64, error) {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -109,7 +108,6 @@ func ReorderPageSectionImages(sectionID int64, items []MenuSortItem) error {
 	return tx.Commit()
 }
 
-// DeletePageSectionImages deletes the given images of a section; it returns the deleted ids and their files.
 func DeletePageSectionImages(sectionID int64, ids []int64) ([]int64, []string, error) {
 	deleted := []int64{}
 	files := []string{}

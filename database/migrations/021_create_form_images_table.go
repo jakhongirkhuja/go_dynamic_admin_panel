@@ -5,7 +5,6 @@ import (
 	"log"
 )
 
-// form_images are the files attached to a form; they go away with the form.
 func createFormImagesTable() {
 	query := `
 	CREATE TABLE IF NOT EXISTS form_images (

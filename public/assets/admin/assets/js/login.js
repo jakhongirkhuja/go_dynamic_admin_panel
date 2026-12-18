@@ -1,4 +1,3 @@
-// Show or hide the password
 function togglePassword() {
     var input = document.getElementById('password');
     var icon = document.getElementById('eye-icon');
@@ -11,7 +10,6 @@ function togglePassword() {
     }
 }
 
-// Reload the captcha image
 document.addEventListener('DOMContentLoaded', function () {
     var button = document.getElementById('reload');
     if (!button) return;

@@ -25,7 +25,6 @@ func scanSocial(row interface{ Scan(...any) error }) (Social, error) {
 	return s, err
 }
 
-// GetAllSocials returns every social link, newest first.
 func GetAllSocials() ([]Social, error) {
 	rows, err := config.DB.Query(`SELECT ` + socialColumns + ` FROM socials ORDER BY id DESC`)
 	if err != nil {

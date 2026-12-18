@@ -64,8 +64,6 @@ func ShowMenu(c *gin.Context) {
 	})
 }
 
-// ---------- Создание ----------
-
 func ShowCreateMenuForm(c *gin.Context) {
 	controller.RenderPageWithStatus(c, http.StatusOK, menuCreatePage, withMenuMedia(gin.H{
 		"title":      "Create Menu",
@@ -82,7 +80,6 @@ func CreateMenu(c *gin.Context) {
 	menuID, err := models.CreateMenu(&menu, menuData(tr, common))
 	if err != nil {
 		log.Printf("CreateMenu error: %v", err)
-		// повторный показ формы с введёнными данными (аналог old())
 		controller.RenderPageWithStatus(c, http.StatusInternalServerError, menuCreatePage, withMenuMedia(gin.H{
 			"title":      "Create Menu",
 			"Heading":    "Create Menu",
@@ -96,8 +93,6 @@ func CreateMenu(c *gin.Context) {
 	MenuImageStore.SaveFormImages(c, menuID)
 	c.Redirect(http.StatusFound, menusBasePath)
 }
-
-// ---------- Редактирование ----------
 
 func ShowEditMenuForm(c *gin.Context) {
 	id, ok := parseMenuID(c, "id")
@@ -151,10 +146,8 @@ func UpdateMenu(c *gin.Context) {
 	c.Redirect(http.StatusFound, menusBasePath)
 }
 
-// buildMenuForm только собирает данные для create.html / edit.html (ничего не рендерит).
 func buildMenuForm(isEdit bool, menu models.Menu,
 	tr map[string]map[string]string, common map[string]string) menuFormView {
-
 	action := menusBasePath
 	if isEdit {
 		action = menusBasePath + "/" + strconv.FormatInt(menu.ID, 10) + "/update"
@@ -164,21 +157,17 @@ func buildMenuForm(isEdit bool, menu models.Menu,
 	if err != nil {
 		log.Printf("buildMenuForm langs error: %v", err)
 	}
-	settings, err := models.GetMenuSettings(!isEdit) // как было: create → true, edit → false
+	settings, err := models.GetMenuSettings(!isEdit)
 	if err != nil {
 		log.Printf("buildMenuForm settings error: %v", err)
 	}
-	parents, err := models.GetMenuOptions(menu.ID) // при создании ID = 0
+	parents, err := models.GetMenuOptions(menu.ID)
 	if err != nil {
 		log.Printf("buildMenuForm parents error: %v", err)
 	}
 
 	return newMenuFormView(action, isEdit, menu, langs, settings, parents, tr, common)
 }
-
-// loadMenuFieldValues — сохранённые значения полей для edit.html.
-
-// ---------- AJAX: статус / сортировка ----------
 
 func UpdateMenuSort(c *gin.Context) {
 	id, ok := parseMenuID(c, "id")
@@ -273,8 +262,6 @@ func DeleteMenu(c *gin.Context) {
 	c.Redirect(http.StatusFound, menusBasePath)
 }
 
-// ---------- Helpers ----------
-
 func bindMenuForm(c *gin.Context, id int64) models.Menu {
 	sortOrder, _ := strconv.ParseInt(strings.TrimSpace(c.PostForm("sort_order")), 10, 64)
 	if sortOrder < 0 {
@@ -296,8 +283,7 @@ func bindMenuForm(c *gin.Context, id int64) models.Menu {
 		URL:       strings.TrimSpace(c.PostForm("url")),
 		Icon:      strings.TrimSpace(c.PostForm("icon")),
 		SortOrder: sortOrder,
-		// снятый чекбокс не отправляется → false (раньше по умолчанию было true и статус нельзя было выключить)
-		Status: parseMenuBool(c.PostForm("status"), false),
+		Status:    parseMenuBool(c.PostForm("status"), false),
 	}
 }
 
@@ -343,7 +329,6 @@ func renderMenuIndexError(c *gin.Context, status int, title, msg string) {
 	})
 }
 
-// menuSlugFor returns the slug typed/auto-filled in the form (JS), only for "page" and "section" items.
 func menuSlugFor(c *gin.Context) string {
 	if t := strings.TrimSpace(c.PostForm("type")); t != "page" && t != "section" {
 		return ""
@@ -351,7 +336,6 @@ func menuSlugFor(c *gin.Context) string {
 	return strings.TrimSpace(c.PostForm("slug"))
 }
 
-// Значения полей для edit.html из menus.data (translation.<locale>.<key> и общие поля в корне).
 func loadMenuFieldValues(id int64) (map[string]map[string]string, map[string]string) {
 	tr, common, err := models.GetMenuFieldValues(id)
 	if err != nil {
@@ -360,9 +344,6 @@ func loadMenuFieldValues(id int64) (map[string]map[string]string, map[string]str
 	return tr, common
 }
 
-// ---------- Form view (данные для create.html / edit.html) ----------
-
-// menuFieldView — одно динамическое поле формы (menu-create-field / menu-edit-field).
 type menuFieldView struct {
 	Label   string
 	Name    string
@@ -415,7 +396,6 @@ func translatedFieldName(locale, key string) string {
 func newMenuFormView(action string, isEdit bool, menu models.Menu,
 	langs []models.Lang, settings []models.MenuSetting, parents []models.Menu,
 	tr map[string]map[string]string, common map[string]string) menuFormView {
-
 	view := menuFormView{
 		Action:    action,
 		IsEdit:    isEdit,
@@ -424,7 +404,7 @@ func newMenuFormView(action string, isEdit bool, menu models.Menu,
 		Icon:      menu.Icon,
 		ShowAdmin: true,
 		Status:    menu.Status,
-		AutoSlug:  menu.Slug == "", // fill from the title only while no slug exists
+		AutoSlug:  menu.Slug == "",
 	}
 
 	for _, l := range langs {
@@ -451,7 +431,6 @@ func newMenuFormView(action string, isEdit bool, menu models.Menu,
 	}
 
 	for _, p := range parents {
-		// title from data.translation (default language), the id only when there is none
 		title := fmt.Sprint(helpers.SectionValue(p.Data, "title"))
 		if title == "" || title == "<nil>" {
 			title = fmt.Sprintf("#%d", p.ID)
@@ -475,7 +454,6 @@ func newMenuFormView(action string, isEdit bool, menu models.Menu,
 	return view
 }
 
-// parseMenuFields читает переводимые (по языкам) и общие поля из формы.
 func parseMenuFields(c *gin.Context) (map[string]map[string]string, map[string]string) {
 	tr := map[string]map[string]string{}
 	common := map[string]string{}
@@ -504,8 +482,6 @@ func parseMenuFields(c *gin.Context) (map[string]map[string]string, map[string]s
 	return tr, common
 }
 
-// menuData собирает JSON для menus.data: общие поля в корне, переводы под ключом "translation".
-// Ключ "translation" добавляется только если есть переводимые поля.
 func menuData(tr map[string]map[string]string, common map[string]string) map[string]any {
 	data := make(map[string]any, len(common)+1)
 	for k, v := range common {
@@ -517,8 +493,6 @@ func menuData(tr map[string]map[string]string, common map[string]string) map[str
 	return data
 }
 
-// withMenuMedia adds the media modal values (MediaConfig, MediaImages, ...) to the page data.
-// menuID == 0 is the create form: files are sent together with the form.
 func withMenuMedia(data gin.H, menuID int64) gin.H {
 	files := []mediaFile{}
 	if menuID > 0 {

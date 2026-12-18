@@ -5,7 +5,6 @@ import (
 	"log"
 )
 
-// One row per role and menu: which of read / create / update / delete the role may do there.
 func createRoleMenuPermissionsTable() {
 	query := `
 	CREATE TABLE IF NOT EXISTS role_menu_permissions (

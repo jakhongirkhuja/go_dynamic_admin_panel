@@ -15,8 +15,6 @@ import (
 
 func SetupRouter() *gin.Engine {
 	r := gin.Default()
-	// ClientIP() decides who may open the admin panel, so X-Forwarded-For is trusted only from the proxies
-	// listed in TRUSTED_PROXIES (comma separated). Without it the address of the TCP connection is used.
 	var proxies []string
 	for _, p := range strings.Split(os.Getenv("TRUSTED_PROXIES"), ",") {
 		if p = strings.TrimSpace(p); p != "" {
@@ -31,7 +29,7 @@ func SetupRouter() *gin.Engine {
 	r.SetHTMLTemplate(loadTemplates("view"))
 
 	r.GET("/", indexController.GetIndex)
-	r.POST("/forms", adminController.CreateForm) // contact form of the site
+	r.POST("/forms", adminController.CreateForm)
 
 	registerAdminRoutes(r)
 	registerAdminFallback(r)

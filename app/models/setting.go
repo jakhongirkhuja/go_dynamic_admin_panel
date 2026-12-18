@@ -5,26 +5,22 @@ import (
 	"encoding/json"
 )
 
-// SettingsID is the only row of the settings table (site-wide settings).
 const SettingsID = 1
 
-// Texts are translated values by language code, e.g. {"uz": "...", "ru": "..."}.
 type Texts map[string]string
 
-// Setting holds the site settings.
 type Setting struct {
 	Title, MetaDescription, MetaKeywords Texts
 	WeekShort, WeekLong                  Texts
 	MonthShort, MonthLong                Texts
 	DefaultLang                          string
 	Email                                string
-	Status                               bool // true = the site is switched off
+	Status                               bool
 	AdminIPs                             string
 	BotToken, ChatID                     string
 	SearchIDs, SortingIDs                []int64
 }
 
-// GetSetting returns the settings, creating the empty row on first use.
 func GetSetting() (Setting, error) {
 	var s Setting
 	if _, err := config.DB.Exec(`INSERT INTO settings (id, title) VALUES ($1, '{}') ON CONFLICT (id) DO NOTHING`, SettingsID); err != nil {
@@ -61,7 +57,6 @@ func GetSetting() (Setting, error) {
 	return s, nil
 }
 
-// SaveSetting stores the settings and makes DefaultLang the default language.
 func SaveSetting(s Setting) error {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -73,7 +68,6 @@ func SaveSetting(s Setting) error {
 		b, _ := json.Marshal(v)
 		return string(b)
 	}
-	// no ids -> SQL NULL, not JSON null
 	ids := func(v []int64) any {
 		if len(v) == 0 {
 			return nil
@@ -106,7 +100,6 @@ func SaveSetting(s Setting) error {
 	return tx.Commit()
 }
 
-// LangCodeExists reports whether a language with the code exists.
 func LangCodeExists(code string) (bool, error) {
 	var ok bool
 	err := config.DB.QueryRow(`SELECT EXISTS (SELECT 1 FROM langs WHERE code = $1)`, code).Scan(&ok)

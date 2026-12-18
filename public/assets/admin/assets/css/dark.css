@@ -1,0 +1,204 @@
+body.dark-layout label,
+body.dark-layout .form-group label,
+body.dark-layout .col-form-label {
+    color: #c2c6dc;
+}
+
+body.dark-layout .admin-language-toggle {
+    background-color: #10163a;
+    border-color: #414561;
+    color: #c2c6dc;
+}
+
+body.dark-layout .admin-language-menu {
+    background-color: #262c49;
+    border-color: #414561;
+}
+
+body.dark-layout .admin-language-menu .dropdown-item {
+    color: #c2c6dc;
+}
+
+body.dark-layout .admin-language-menu .dropdown-item:hover,
+body.dark-layout .admin-language-menu .dropdown-item.active {
+    background-color: #10163a;
+    color: #fff;
+}
+
+body.dark-layout .table,
+body.dark-layout .table td,
+body.dark-layout .table th {
+    border-color: #414561;
+}
+
+body.dark-layout .modal-content {
+    background-color: #262c49;
+    color: #c2c6dc;
+}
+
+body.dark-layout .modal-header,
+body.dark-layout .modal-footer {
+    border-color: #414561;
+}
+
+body.dark-layout {
+    --admin-border: #414561;
+    --admin-ink: #c2c6dc;
+    --admin-muted: #9ea3be;
+}
+
+body.dark-layout .content-header-title,
+body.dark-layout h1,
+body.dark-layout h2,
+body.dark-layout h3,
+body.dark-layout h4,
+body.dark-layout h5,
+body.dark-layout h6 {
+    color: #ebeefd;
+}
+
+body.dark-layout .breadcrumb-item.active {
+    color: #9ea3be;
+}
+
+body.dark-layout .table th,
+body.dark-layout .table td,
+body.dark-layout table.dataTable th,
+body.dark-layout table.dataTable td {
+    color: #c2c6dc;
+}
+
+body.dark-layout .table tbody tr,
+body.dark-layout table.dataTable tbody tr,
+body.dark-layout table.data-list-view tbody tr,
+body.dark-layout tr.role-row {
+    background-color: #212744;
+}
+
+body.dark-layout .menu__top,
+body.dark-layout .menu__item,
+body.dark-layout .menu-settings-actions,
+body.dark-layout .menu-settings-empty {
+    background-color: #212744;
+    color: #c2c6dc;
+    border-color: #414561;
+}
+
+body.dark-layout .menu-settings-save-hint {
+    color: #9ea3be;
+}
+
+body.dark-layout .btn-outline-secondary {
+    color: #c2c6dc;
+    border-color: #414561;
+}
+
+body.dark-layout .btn-outline-secondary:hover {
+    background-color: #10163a;
+    color: #fff;
+}
+
+html body.dark-layout .content .content-wrapper .content-header-title {
+    color: #ebeefd;
+}
+
+body.dark-layout table th,
+body.dark-layout table td {
+    color: #c2c6dc;
+}
+
+.theme-toggle {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    z-index: 10;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.85);
+    color: #0f172a;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
+}
+
+body.login-dark {
+    --card: #212744;
+    --text: #ebeefd;
+    --muted: #9ea3be;
+    --ring: rgba(115, 103, 240, 0.35);
+    background-color: #1b2040;
+    background-blend-mode: multiply;
+}
+
+body.login-dark .theme-toggle {
+    background: #10163a;
+    color: #c2c6dc;
+}
+
+body.login-dark .card {
+    border-color: #414561;
+}
+
+body.login-dark .card h2 {
+    color: #ebeefd;
+}
+
+body.login-dark .input {
+    background: #10163a;
+    border-color: #414561;
+    color: #ebeefd;
+}
+
+body.login-dark .input:focus {
+    background: #10163a;
+    border-color: #7367f0;
+}
+
+body.login-dark .footer img {
+    filter: brightness(0) invert(1);
+}
+
+body.login-dark .list-group-item-danger {
+    background-color: #4a2330;
+    border-color: #7a2f45;
+    color: #ffc9d4;
+}
+
+body.dark-layout .nav-tabs {
+    border-bottom: 1px solid #414561;
+}
+
+body.dark-layout .nav-tabs .nav-item .nav-link,
+body.dark-layout .nav-tabs .nav-item .nav-link.active {
+    background-color: transparent;
+    color: #c2c6dc;
+    padding: 0.6rem 1rem;
+}
+
+body.dark-layout .nav-tabs .nav-item .nav-link.active {
+    color: #7367f0;
+}
+
+body.dark-layout .nav-tabs ~ .tab-content .tab-pane {
+    background-color: #10163a;
+    border-radius: 6px;
+    padding: 1.25rem;
+}
+
+body.dark-layout .tab-pane .form-group,
+body.dark-layout .tab-pane .field {
+    margin-bottom: 1rem;
+}
+
+body.dark-layout .tab-pane label {
+    display: block;
+    margin-bottom: 0.5rem;
+}
+
+body.dark-layout .tab-pane .form-control {
+    background-color: #262c49;
+    border-color: #414561;
+    color: #ebeefd;
+}

@@ -12,7 +12,6 @@ type Role struct {
 	Status bool
 }
 
-// ErrRoleHasUsers is returned when a role that users still have is deleted.
 var ErrRoleHasUsers = errors.New("role has users")
 
 func GetAllRoles() ([]Role, error) {
@@ -45,14 +44,12 @@ func RoleNameExists(name string, exceptID int64) (bool, error) {
 	return exists, err
 }
 
-// Permission is what a role may do in one menu.
 type Permission struct {
 	Read, Create, Update, Delete bool
 }
 
 func (p Permission) Any() bool { return p.Read || p.Create || p.Update || p.Delete }
 
-// GetRolePermissions returns the role's permissions by menu id.
 func GetRolePermissions(roleID int64) (map[int64]Permission, error) {
 	rows, err := config.DB.Query(`
 		SELECT menu_id, can_read, can_create, can_update, can_delete
@@ -74,7 +71,6 @@ func GetRolePermissions(roleID int64) (map[int64]Permission, error) {
 	return perms, rows.Err()
 }
 
-// SaveRole creates (ID == 0) or renames a role and replaces its permissions.
 func SaveRole(r *Role, perms map[int64]Permission) error {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -143,7 +139,6 @@ func DeleteRole(id int64) error {
 	return mustAffect(res)
 }
 
-// grantAdminMenuTx gives the "admin" role full access to a menu (used when a menu is created).
 func grantAdminMenuTx(tx *sql.Tx, menuID int64) error {
 	_, err := tx.Exec(`
 		INSERT INTO role_menu_permissions (role_id, menu_id, can_read, can_create, can_update, can_delete)
@@ -153,7 +148,6 @@ func grantAdminMenuTx(tx *sql.Tx, menuID int64) error {
 	return err
 }
 
-// Action is one of the four rights of a role in a menu.
 type Action int
 
 const (
@@ -163,7 +157,6 @@ const (
 	ActionDelete
 )
 
-// Allows reports whether the permission contains the action.
 func (p Permission) Allows(a Action) bool {
 	switch a {
 	case ActionRead:
@@ -178,7 +171,6 @@ func (p Permission) Allows(a Action) bool {
 	return false
 }
 
-// GetMenuPermission is what the role may do in one menu (nothing when no row exists).
 func GetMenuPermission(roleID, menuID int64) (Permission, error) {
 	var p Permission
 	err := config.DB.QueryRow(`
@@ -191,7 +183,6 @@ func GetMenuPermission(roleID, menuID int64) (Permission, error) {
 	return p, err
 }
 
-// MenuIDBySlug is the menu that owns a content category (the menu with the same slug); 0 when there is none.
 func MenuIDBySlug(slug string) int64 {
 	var id int64
 	if err := config.DB.QueryRow(`SELECT id FROM menus WHERE slug = $1 ORDER BY id LIMIT 1`, slug).Scan(&id); err != nil {
@@ -200,7 +191,6 @@ func MenuIDBySlug(slug string) int64 {
 	return id
 }
 
-// SectionMenuID is the menu a page section belongs to; 0 when the section does not exist.
 func SectionMenuID(sectionID int64) int64 {
 	var id int64
 	if err := config.DB.QueryRow(`SELECT menu_id FROM page_sections WHERE id = $1`, sectionID).Scan(&id); err != nil {
@@ -209,7 +199,6 @@ func SectionMenuID(sectionID int64) int64 {
 	return id
 }
 
-// FilterMenusByRead keeps the menus the role may read, and the parents of such menus.
 func FilterMenusByRead(tree []Menu, perms map[int64]Permission) []Menu {
 	out := []Menu{}
 	for _, m := range tree {

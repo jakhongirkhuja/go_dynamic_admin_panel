@@ -6,7 +6,6 @@ import (
 )
 
 func createPageSectionsTable() {
-	// data (JSONB) holds the values: {"translation": {"uz": {...}, "ru": {...}}, "<common key>": "<value>"}
 	query := `
 	CREATE TABLE IF NOT EXISTS page_sections (
 		id BIGSERIAL PRIMARY KEY,

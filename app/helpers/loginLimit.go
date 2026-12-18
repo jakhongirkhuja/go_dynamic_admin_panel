@@ -8,8 +8,6 @@ import (
 	"time"
 )
 
-// Like in Laravel: four sign-in attempts an hour for each IP address, browser and username. Every attempt
-// counts (also a wrong captcha), and a good sign-in does not reset the counters.
 const (
 	LoginMaxAttempts = 4
 	LoginWindow      = time.Hour
@@ -25,8 +23,6 @@ func loginKey(kind, value string) string {
 	return kind + ":" + hex.EncodeToString(sum[:])
 }
 
-// LoginAttempt records an attempt. It returns false (and how long to wait) when one of the budgets is used up;
-// then nothing is recorded.
 func LoginAttempt(ip, device, username string) (bool, time.Duration) {
 	keys := []string{loginKey("ip", ip)}
 	if device != "" {
@@ -39,7 +35,7 @@ func LoginAttempt(ip, device, username string) (bool, time.Duration) {
 	loginMu.Lock()
 	defer loginMu.Unlock()
 	now := time.Now()
-	for k, hits := range loginHits { // forget old attempts
+	for k, hits := range loginHits {
 		kept := hits[:0]
 		for _, t := range hits {
 			if now.Sub(t) < LoginWindow {

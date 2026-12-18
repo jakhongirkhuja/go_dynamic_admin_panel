@@ -67,7 +67,6 @@
 <script>
     var table = document.getElementById('role-menus');
 
-    // ticking a row applies the same right to every sub-item below it
     function children(id) {
         return Array.prototype.filter.call(table.querySelectorAll('.role-row'), function (row) {
             return row.dataset.parent === id;

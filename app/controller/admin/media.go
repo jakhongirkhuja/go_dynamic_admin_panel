@@ -17,16 +17,11 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Image upload shared by menus and page sections.
-// The media modal (admin/components/modal) talks to these handlers; each owner type
-// (menu, section) only supplies an imageStore with its own table functions.
-
 const (
-	mediaMaxUpload = 50 << 20 // 50 MB per file
+	mediaMaxUpload = 50 << 20
 	mediaMaxCount  = 20
 )
 
-// allowed upload extensions -> mime types (also sent to the media modal)
 var mediaTypes = map[string][]string{
 	"jpg":  {"image/jpeg"},
 	"jpeg": {"image/jpeg"},
@@ -39,22 +34,20 @@ var mediaTypes = map[string][]string{
 	"pdf":  {"application/pdf"},
 }
 
-// mediaFile is one stored image, whatever table it lives in.
 type mediaFile struct {
 	ID   int64
-	Path string // inside ./storage, e.g. menu_images/abc.jpg
+	Path string
 	Main bool
 }
 
-// imageStore describes where the images of one owner type are kept.
 type imageStore struct {
-	Dir      string // folder inside ./storage
-	IDParam  string // URL param holding the owner id
+	Dir      string
+	IDParam  string
 	Add      func(ownerID int64, path, mime string, size int64, main bool) (int64, error)
 	SetMain  func(ownerID, imageID int64) error
 	Reorder  func(ownerID int64, items []models.MenuSortItem) error
 	Delete   func(ownerID int64, ids []int64) ([]int64, []string, error)
-	ModalKey string // value of the modal's "slug" setting
+	ModalKey string
 }
 
 var MenuImageStore = imageStore{
@@ -77,8 +70,6 @@ func (s imageStore) ownerID(c *gin.Context) (int64, bool) {
 	}
 	return id, true
 }
-
-// ---------- Handlers (called by the media modal in edit mode) ----------
 
 func (s imageStore) UploadHandler(c *gin.Context) {
 	id, ok := s.ownerID(c)
@@ -170,9 +161,6 @@ func (s imageStore) DeleteHandler(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"success": true, "deleted": deleted})
 }
 
-// ---------- Create form: files arrive together with the form ----------
-
-// SaveFormImages stores the files sent with the create form (images[]); main_image_input is the main file's name.
 func (s imageStore) SaveFormImages(c *gin.Context, ownerID int64) {
 	form, err := c.MultipartForm()
 	if err != nil {
@@ -193,21 +181,16 @@ func (s imageStore) SaveFormImages(c *gin.Context, ownerID int64) {
 	}
 }
 
-// ---------- Modal data ----------
-
 type mediaImageView struct {
 	ID             int64
 	Name           string
 	Extension      string
 	ExtensionUpper string
-	Kind           string // image | video | file
+	Kind           string
 	URL            string
 	IsMain         bool
 }
 
-// MediaData returns the values admin/components/modal reads (MediaConfig, MediaImages, ...).
-// base is the owner's URL prefix, e.g. /admin/menus/5 (edit) — the 4 image routes live under <base>/images/.
-// With ownerID == 0 (create form) the files are sent together with the form (images[]).
 func (s imageStore) MediaData(base string, ownerID int64, files []mediaFile) gin.H {
 	edit := ownerID > 0
 
@@ -265,9 +248,6 @@ func (s imageStore) MediaData(base string, ownerID int64, files []mediaFile) gin
 	}
 }
 
-// ---------- Files ----------
-
-// store checks the extension and size, saves the file to ./storage/<Dir> and returns its stored path.
 func (s imageStore) store(c *gin.Context, file *multipart.FileHeader) (string, string, int64, error) {
 	ext := strings.TrimPrefix(strings.ToLower(filepath.Ext(file.Filename)), ".")
 	mimes, ok := mediaTypes[ext]

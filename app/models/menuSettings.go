@@ -7,7 +7,6 @@ import (
 	"strings"
 )
 
-// MenuSettingInput is one row of the menu settings form.
 type MenuSettingInput struct {
 	ID             int64
 	Key            string
@@ -16,12 +15,11 @@ type MenuSettingInput struct {
 	SortOrder      int64
 	Options        []string
 	Relation       string
-	SelectionType  string // page-section relation fields: "single" (pick sections) or "multiple" (link the whole menu)
+	SelectionType  string
 	Required       bool
 	IsTranslatable bool
 }
 
-// GetMenuSettingRows returns every menu_settings row with all editable columns.
 func GetMenuSettingRows() ([]MenuSettingInput, error) {
 	rows, err := config.DB.Query(`
 		SELECT id, key, label, type, sort_order, COALESCE(options::text, ''),
@@ -50,8 +48,6 @@ func GetMenuSettingRows() ([]MenuSettingInput, error) {
 	return out, rows.Err()
 }
 
-// SaveMenuSettings makes menu_settings match the submitted list: rows with an ID are
-// updated, rows without are inserted, and existing rows that were not submitted are deleted.
 func SaveMenuSettings(items []MenuSettingInput) error {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -61,7 +57,7 @@ func SaveMenuSettings(items []MenuSettingInput) error {
 
 	keep := []int64{}
 	for _, it := range items {
-		var opts any // nil = SQL NULL (no options)
+		var opts any
 		if len(it.Options) > 0 {
 			b, err := json.Marshal(it.Options)
 			if err != nil {

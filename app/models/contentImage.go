@@ -8,7 +8,7 @@ import (
 type ContentImage struct {
 	ID        int64  `json:"id"`
 	ContentID int64  `json:"content_id"`
-	Image     string `json:"image"` // path inside ./storage, e.g. content_images/abc.jpg
+	Image     string `json:"image"`
 	Type      string `json:"type"`
 	Size      int64  `json:"size"`
 	Main      bool   `json:"main"`
@@ -41,7 +41,6 @@ func GetContentImages(contentID int64) ([]ContentImage, error) {
 	return images, rows.Err()
 }
 
-// AddContentImage inserts one uploaded file; main makes it the only main image of the item.
 func AddContentImage(contentID int64, path, mime string, size int64, main bool) (int64, error) {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -109,7 +108,6 @@ func ReorderContentImages(contentID int64, items []MenuSortItem) error {
 	return tx.Commit()
 }
 
-// DeleteContentImages deletes the given images of a content item; it returns the deleted ids and their files.
 func DeleteContentImages(contentID int64, ids []int64) ([]int64, []string, error) {
 	deleted := []int64{}
 	files := []string{}

@@ -22,7 +22,6 @@ const (
 	formShowPage  = "admin/pages/forms/show"
 )
 
-// formLabels are the captions of the form fields on the detail page.
 var formLabels = map[string]string{
 	"job": "Mutaxxasisligi", "name": "Ismi", "family_name": "Familiyasi", "email": "Email",
 	"phone": "Telefon raqami", "description": "Batafsil", "address": "Yashash joyi",
@@ -37,9 +36,6 @@ type formField struct {
 	Value string
 }
 
-// ---------- Admin ----------
-
-// IndexForms lists the forms of one type: /admin/forms/index/form
 func IndexForms(c *gin.Context) {
 	list, err := models.GetForms(c.Param("type"))
 	if err != nil {
@@ -62,7 +58,6 @@ func ShowForm(c *gin.Context) {
 	}
 	form, err := models.GetFormByID(id)
 	if err != nil {
-		// Laravel sends you back to the list when the form is gone
 		c.Redirect(http.StatusFound, formsBasePath+"/index/form")
 		return
 	}
@@ -84,7 +79,7 @@ func ShowForm(c *gin.Context) {
 		label = helpers.T(c.GetString("admin_locale"), label)
 		value := ""
 		if v := form.Data[k]; v != nil {
-			value = fmt.Sprint(v) // text as it is; numbers and lists in a readable form
+			value = fmt.Sprint(v)
 		}
 		fields = append(fields, formField{Label: label, Value: value})
 	}
@@ -105,7 +100,6 @@ func DeleteForm(c *gin.Context) {
 	}
 	files, err := models.DeleteForm(id)
 	if err != nil {
-		// a form that is already gone is not an error here (same as Laravel)
 		if !errors.Is(err, sql.ErrNoRows) {
 			log.Printf("DeleteForm error: %v", err)
 			c.String(http.StatusInternalServerError, "Something went wrong")
@@ -116,9 +110,6 @@ func DeleteForm(c *gin.Context) {
 	c.Redirect(http.StatusFound, formsBasePath+"/index/form")
 }
 
-// ---------- Public form (the site posts to /form) ----------
-
-// CreateForm saves a contact form. It accepts data[name] or name and answers with JSON.
 func CreateForm(c *gin.Context) {
 	get := func(key string) string {
 		if v, ok := c.GetPostForm("data[" + key + "]"); ok {

@@ -5,7 +5,6 @@ import (
 	"log"
 )
 
-// forms holds the forms sent from the site (contact form, applications, participation).
 func createFormsTable() {
 	query := `
 	CREATE TABLE IF NOT EXISTS forms (

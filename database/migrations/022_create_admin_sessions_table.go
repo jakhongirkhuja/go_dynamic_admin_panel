@@ -5,8 +5,6 @@ import (
 	"log"
 )
 
-// admin_sessions are the logins of the admin panel. Only the SHA-256 of the cookie token is stored,
-// so a leaked table cannot be used to sign in. Sessions go away with their user.
 func createAdminSessionsTable() {
 	query := `
 	CREATE TABLE IF NOT EXISTS admin_sessions (

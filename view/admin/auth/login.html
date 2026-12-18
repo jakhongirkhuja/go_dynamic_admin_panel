@@ -1,4 +1,5 @@
 {{ define "admin/auth/login" }}
+{{ $bodyClass := "login-page" }}{{ if eq .theme "dark" }}{{ $bodyClass = "login-page login-dark" }}{{ end }}
 <!DOCTYPE html>
 <html lang="{{ .lang }}">
 
@@ -14,10 +15,13 @@
     <link rel="stylesheet" type="text/css" href="/public/assets/admin/assets/css/style.css" />
     <link rel="stylesheet" type="text/css"
         href="/public/assets/admin/assets/css/main.css" />
+    <link rel="stylesheet" type="text/css" href="/public/assets/admin/assets/css/dark.css" />
     <link rel="icon" type="text/css" href="/public/assets/admin/assets/images/favicon.svg" />
 </head>
 
-<body>
+<body class="{{ $bodyClass }}">
+    <button type="button" id="theme-toggle" class="theme-toggle" title="{{ t `Dark mode` }}" data-dark="{{ t `Dark mode` }}"
+        data-light="{{ t `Light mode` }}"><i class="fa fa-moon-o"></i></button>
     <main class="page">
         <img src="/public/assets/admin/assets/images/proend-dark.svg" class="proend " alt="Proend" />
         <section class="login-panel">
@@ -121,6 +125,7 @@
         <div class="copyright">© {{ t "Copyright" }} {{ .year }}, PROEND-TEAM</div>
     </main>
 <script src="/public/assets/admin/assets/js/login.js"></script>
+<script src="/public/assets/admin/assets/js/theme.js"></script>
 </body>
 
 

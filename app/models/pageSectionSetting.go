@@ -8,18 +8,13 @@ import (
 	"strings"
 )
 
-// A relation field points at the sections of a page menu, or at the items of a content category.
 const (
 	RelationTypeMenu    = "menu"
 	RelationTypeContent = "content"
 
-	// ContentRelationPrefix marks a content category in MenuSettingInput.Relation ("content:list").
 	ContentRelationPrefix = "content:"
 )
 
-// GetPageSectionSettings returns the form fields of one menu (page), ordered by sort_order.
-// It reuses MenuSettingInput: the columns are the same (key, label, type, options, flags),
-// plus relation (menu slug) and selection_type for fields of type "relation".
 func GetPageSectionSettings(menuID int64) ([]MenuSettingInput, error) {
 	rows, err := config.DB.Query(`
 		SELECT id, key, label, type, sort_order, COALESCE(options::text, ''), required, is_translatable,
@@ -50,8 +45,6 @@ func GetPageSectionSettings(menuID int64) ([]MenuSettingInput, error) {
 	return out, rows.Err()
 }
 
-// SavePageSectionSettings makes the settings of one menu match the submitted list:
-// rows with an ID are updated, rows without are inserted, the others are deleted.
 func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -61,7 +54,7 @@ func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
 
 	keep := []string{}
 	for _, it := range items {
-		var opts any // nil = SQL NULL (no options)
+		var opts any
 		if len(it.Options) > 0 {
 			b, err := json.Marshal(it.Options)
 			if err != nil {
@@ -70,7 +63,6 @@ func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
 			opts = string(b)
 		}
 
-		// relation columns are only filled for fields of type "relation"
 		var relation, relationTable, selection any
 		if it.Type == "relation" {
 			relation, relationTable, selection = it.Relation, RelationTypeMenu, it.SelectionType
@@ -118,8 +110,6 @@ func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
 	return tx.Commit()
 }
 
-// createDefaultSectionSettingsTx gives a menu its first section fields (title, description, content).
-// It does nothing when the menu already has settings, so it is safe to call on every save.
 func createDefaultSectionSettingsTx(tx *sql.Tx, menuID int64) error {
 	var count int
 	if err := tx.QueryRow(`SELECT COUNT(*) FROM page_section_settings WHERE menu_id = $1`, menuID).Scan(&count); err != nil {
@@ -146,7 +136,6 @@ func createDefaultSectionSettingsTx(tx *sql.Tx, menuID int64) error {
 	return nil
 }
 
-// hasSectionSettings: menu types that own page sections.
 func hasSectionSettings(menuType string) bool {
 	return menuType == "page" || menuType == "section"
 }

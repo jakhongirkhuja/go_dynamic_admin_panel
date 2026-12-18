@@ -15,7 +15,6 @@ import (
 	"time"
 )
 
-// CaptchaCookie keeps the signed proof of the shown captcha. The answer itself is never sent to the browser as text.
 const CaptchaCookie = "admin_captcha"
 
 const captchaTTL = 10 * time.Minute
@@ -40,7 +39,6 @@ func captchaSign(payload string) string {
 	return hex.EncodeToString(m.Sum(nil))
 }
 
-// NewCaptcha makes a code and returns the cookie value to remember it by and the SVG image to show.
 func NewCaptcha() (token string, svg template.HTML) {
 	const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 	code := make([]byte, 5)
@@ -54,7 +52,6 @@ func NewCaptcha() (token string, svg template.HTML) {
 	return token, captchaSVG(string(code))
 }
 
-// CheckCaptcha verifies the answer against the cookie. A captcha works once, whatever the answer was.
 func CheckCaptcha(token, answer string) bool {
 	parts := strings.SplitN(token, ".", 2)
 	if len(parts) != 2 {

@@ -5,7 +5,6 @@ import (
 	"log"
 )
 
-// seedRoles creates the two roles of the Laravel seeder; "admin" is the administrator.
 func seedRoles() {
 	var count int
 	if err := config.DB.QueryRow("SELECT COUNT(*) FROM roles").Scan(&count); err != nil {

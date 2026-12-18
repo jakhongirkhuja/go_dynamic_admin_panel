@@ -20,7 +20,6 @@ const (
 	roleEditPage   = "admin/pages/roles/edit"
 )
 
-// roleMenuRow is one line of the permission table on the role form.
 type roleMenuRow struct {
 	ID       int64
 	ParentID int64
@@ -96,8 +95,6 @@ func UpdateRoleStatus(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"id": id, "status": status})
 }
 
-// ---------- Helpers ----------
-
 func saveRole(c *gin.Context, id int64, page string) {
 	role := models.Role{ID: id, Name: strings.TrimSpace(c.PostForm("name"))}
 	perms := parsePermissions(c)
@@ -127,7 +124,6 @@ func saveRole(c *gin.Context, id int64, page string) {
 	c.Redirect(http.StatusFound, rolesBasePath)
 }
 
-// parsePermissions reads the four checkbox lists of the form: read[], create[], update[], delete[] (menu ids).
 func parsePermissions(c *gin.Context) map[int64]models.Permission {
 	perms := map[int64]models.Permission{}
 	set := func(field string, apply func(p *models.Permission)) {
@@ -146,7 +142,6 @@ func parsePermissions(c *gin.Context) map[int64]models.Permission {
 	return perms
 }
 
-// roleMenuRows flattens the menu tree into table rows, children right under their parent.
 func roleMenuRows(menus []models.Menu, perms map[int64]models.Permission, parentID int64, depth int) []roleMenuRow {
 	rows := []roleMenuRow{}
 	for _, m := range menus {

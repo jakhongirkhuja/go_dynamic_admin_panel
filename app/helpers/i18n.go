@@ -12,23 +12,19 @@ import (
 	"unicode"
 )
 
-// The admin interface languages. They are independent of the content languages of the site (langs table).
 type AdminLang struct {
 	Code string
 	Name string
 }
 
-// AdminLanguages lists the interface languages in the order of the header dropdown.
 var AdminLanguages = []AdminLang{
 	{"ru", "Русский"},
 	{"uz", "O‘zbekcha"},
 	{"en", "English"},
 }
 
-// AdminLocaleCookie is the cookie that keeps the chosen interface language (admin only).
 const AdminLocaleCookie = "admin_locale"
 
-// DefaultAdminLocale is used until the user chooses a language.
 const DefaultAdminLocale = "ru"
 
 var (
@@ -36,7 +32,6 @@ var (
 	loadOnce     sync.Once
 )
 
-// NormalizeAdminLocale returns code when it is an interface language, otherwise the default.
 func NormalizeAdminLocale(code string) string {
 	for _, l := range AdminLanguages {
 		if l.Code == code {
@@ -46,7 +41,6 @@ func NormalizeAdminLocale(code string) string {
 	return DefaultAdminLocale
 }
 
-// AdminLocaleLabel is the name of the language as written in the header.
 func AdminLocaleLabel(code string) string {
 	for _, l := range AdminLanguages {
 		if l.Code == code {
@@ -56,13 +50,11 @@ func AdminLocaleLabel(code string) string {
 	return code
 }
 
-// T translates a key (the original text) into the locale. Without a translation the key itself is shown.
 func T(locale, key string) string {
 	loadOnce.Do(loadTranslations)
 	if v, ok := translations[locale][key]; ok && v != "" {
 		return v
 	}
-	// "Message: details" (for example "Duplicate key name found: price"): translate the fixed part
 	if i := strings.Index(key, ": "); i > 0 {
 		if v, ok := translations[locale][key[:i]]; ok && v != "" {
 			return v + key[i:]
@@ -71,7 +63,6 @@ func T(locale, key string) string {
 	return key
 }
 
-// loadTranslations reads lang/<code>.json (the Laravel lang files plus a few extra texts).
 func loadTranslations() {
 	translations = map[string]map[string]string{}
 	for _, l := range AdminLanguages {
@@ -89,13 +80,11 @@ func loadTranslations() {
 	}
 }
 
-// SetAdminLocaleCookie saves the interface language in the browser (one year, this site only).
 func SetAdminLocaleCookie(c *gin.Context, locale string) {
 	c.SetSameSite(http.SameSiteLaxMode)
 	c.SetCookie(AdminLocaleCookie, locale, 365*24*60*60, "/", "", false, true)
 }
 
-// mediaMessages are the texts of the upload window (key used by media-modal.js -> original English text).
 var mediaMessages = map[string]string{
 	"format": "Unsupported format: :name.", "size": "File is too large: :name.",
 	"duplicate":         "A file named :name is already added.",
@@ -119,7 +108,6 @@ var mediaMessages = map[string]string{
 	"keyboardMove":  "Use Alt + arrow keys to move this file.",
 }
 
-// MediaMessages returns the upload window texts in the locale.
 func MediaMessages(locale string) map[string]string {
 	out := make(map[string]string, len(mediaMessages))
 	for key, text := range mediaMessages {
@@ -133,8 +121,6 @@ var (
 	widgetJSONMu sync.Mutex
 )
 
-// WidgetMessagesJSON is the JSON of the translations whose key is an English phrase. The select2, calendar and
-// editor widgets look their texts up there (see widget-translations.html).
 func WidgetMessagesJSON(locale string) string {
 	loadOnce.Do(loadTranslations)
 	widgetJSONMu.Lock()

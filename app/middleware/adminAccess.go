@@ -25,8 +25,6 @@ func deny(c *gin.Context) {
 	c.Abort()
 }
 
-// AdminOnly closes users, roles, menus, settings, forms and the other site-wide resources for everybody
-// except administrators (like in Laravel).
 func AdminOnly() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		if u, ok := sessionUser(c); !ok || !u.IsAdmin() {
@@ -37,7 +35,6 @@ func AdminOnly() gin.HandlerFunc {
 	}
 }
 
-// allow lets administrators through, and other users only when their role has the right in the menu.
 func allow(c *gin.Context, action models.Action, menuID int64, sameMenu func() bool) {
 	u, ok := sessionUser(c)
 	if !ok {
@@ -58,19 +55,16 @@ func allow(c *gin.Context, action models.Action, menuID int64, sameMenu func() b
 		deny(c)
 		return
 	}
-	c.Set("can", p) // pages hide the buttons the role does not have
+	c.Set("can", p)
 	c.Next()
 }
 
-// ContentAccess guards /admin/content/:category/...: the menu with the slug of the category must give the right.
 func ContentAccess(action models.Action) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		allow(c, action, models.MenuIDBySlug(c.Param("category")), nil)
 	}
 }
 
-// SectionAccess guards /admin/pages/:slug/section/:id/...: :id is the menu. A section from the URL has to belong
-// to that menu, otherwise the right to one menu would open the sections of another.
 func SectionAccess(action models.Action) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		menuID, _ := strconv.ParseInt(c.Param("id"), 10, 64)
@@ -85,16 +79,12 @@ func SectionAccess(action models.Action) gin.HandlerFunc {
 	}
 }
 
-// csrfFor is the CSRF token of a login: derived from the secret session cookie, so it needs no storage and
-// nobody who cannot read the cookie can compute it.
 func csrfFor(sessionToken string) string {
 	m := hmac.New(sha256.New, []byte(sessionToken))
 	m.Write([]byte("admin-csrf"))
 	return hex.EncodeToString(m.Sum(nil))
 }
 
-// AdminCSRF rejects every changing request (POST, PUT, PATCH, DELETE) that does not carry the token of the login:
-// in the X-CSRF-TOKEN header (fetch, XHR) or in the _token / csrf_token form field.
 func AdminCSRF() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		switch c.Request.Method {

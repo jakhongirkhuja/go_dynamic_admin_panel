@@ -131,7 +131,6 @@
 <script>
     var sectionBase = document.getElementById('section-base').value;
 
-    // Status switch
     document.querySelectorAll('.lang-status-switch').forEach(function (el) {
         el.addEventListener('change', function () {
             var self = this;
@@ -151,7 +150,6 @@
         });
     });
 
-    // Sort number input
     document.querySelectorAll('form.sort_submit').forEach(function (form) {
         form.addEventListener('submit', function (e) {
             e.preventDefault();
@@ -166,7 +164,6 @@
         });
     });
 
-    // Delete modal
     $(document).on('click', '.delete-btn', function (e) {
         e.preventDefault();
         $('#deleteForm').attr('action', $(this).data('url'));

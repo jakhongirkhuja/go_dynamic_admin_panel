@@ -7,9 +7,6 @@ import (
 	"time"
 )
 
-// PageSection is one item of a page/section menu. Values live in Data (JSONB):
-//
-//	{"translation": {"uz": {"title": "..."}, "ru": {...}}, "<common key>": "<value>"}
 type PageSection struct {
 	ID        int64          `json:"id"`
 	MenuID    int64          `json:"menu_id"`
@@ -82,7 +79,6 @@ func CreatePageSection(s *PageSection, data map[string]any) (int64, error) {
 		return 0, err
 	}
 
-	// sort_order = id for a new item (as in the Laravel model's "created" hook)
 	err = config.DB.QueryRow(`
 		INSERT INTO page_sections (menu_id, slug, status, data, publish_at, sort_order)
 		VALUES ($1, NULLIF($2, ''), $3, $4::jsonb, $5, 0)
@@ -96,7 +92,6 @@ func CreatePageSection(s *PageSection, data map[string]any) (int64, error) {
 	return s.ID, err
 }
 
-// UpdatePageSection merges data into the stored JSONB, so keys that are not in the form stay.
 func UpdatePageSection(s *PageSection, data map[string]any) error {
 	b, err := json.Marshal(data)
 	if err != nil {
@@ -138,7 +133,6 @@ func UpdatePageSectionSortOrder(id int64, sortOrder int64) error {
 	return mustAffect(res)
 }
 
-// DeletePageSection removes the section (its image rows go with it) and returns the image files to delete.
 func DeletePageSection(id int64) ([]string, error) {
 	images, err := GetPageSectionImages(id)
 	if err != nil {

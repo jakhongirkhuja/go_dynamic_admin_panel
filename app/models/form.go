@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// Form is one form sent from the site. Data holds the fields of the form (name, email, ...).
 type Form struct {
 	ID        int64
 	Type      string
@@ -15,15 +14,12 @@ type Form struct {
 	CreatedAt time.Time
 }
 
-// uzbekistan has no daylight saving time, so a fixed zone is enough
 var tashkent = time.FixedZone("Asia/Tashkent", 5*60*60)
 
-// Date is the creation time as shown in the admin panel.
 func (s Form) Date() string {
 	return s.CreatedAt.In(tashkent).Format("2006-01-02 15:04")
 }
 
-// Name is the sender's name, or "no name".
 func (s Form) Name() string {
 	if name, ok := s.Data["name"].(string); ok && name != "" {
 		return name
@@ -31,8 +27,6 @@ func (s Form) Name() string {
 	return "no name"
 }
 
-// GetForms returns the forms of one type (form, application, participation), newest first.
-// Any other type returns all of them.
 func GetForms(kind string) ([]Form, error) {
 	query := `SELECT id, COALESCE(type, ''), data::text, user_id IS NOT NULL, created_at FROM forms`
 	args := []any{}
@@ -80,14 +74,11 @@ func CreateForm(kind string, data map[string]any) (int64, error) {
 	return id, err
 }
 
-// MarkFormRead remembers that the form was opened. There is no login yet, so userID is 0 until it exists;
-// the first reader is kept.
 func MarkFormRead(id, userID int64) error {
 	_, err := config.DB.Exec(`UPDATE forms SET user_id = COALESCE(user_id, $1) WHERE id = $2`, userID, id)
 	return err
 }
 
-// DeleteForm deletes a form with its attached files; it returns the files to remove from the disk.
 func DeleteForm(id int64) ([]string, error) {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -110,7 +101,7 @@ func DeleteForm(id int64) ([]string, error) {
 	}
 	rows.Close()
 
-	res, err := tx.Exec(`DELETE FROM forms WHERE id = $1`, id) // form_images rows go with it (ON DELETE CASCADE)
+	res, err := tx.Exec(`DELETE FROM forms WHERE id = $1`, id)
 	if err != nil {
 		return nil, err
 	}

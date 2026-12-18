@@ -6,7 +6,6 @@ import (
 	"time"
 )
 
-// Content is one item of a category (list, country, ...). Translations live in Data, like menus and page sections.
 type Content struct {
 	ID        int64          `json:"id"`
 	Category  string         `json:"category"`
@@ -30,7 +29,6 @@ func scanContent(row interface{ Scan(...any) error }) (Content, error) {
 	return c, nil
 }
 
-// GetContents returns the items of one category, newest first. search matches any language's title or the key.
 func GetContents(category, search string) ([]Content, error) {
 	rows, err := config.DB.Query(`
 		SELECT `+contentColumns+`
@@ -66,7 +64,6 @@ func GetContentByID(category string, id int64) (Content, error) {
 	return scanContent(config.DB.QueryRow(`SELECT `+contentColumns+` FROM contents WHERE id = $1 AND category = $2`, id, category))
 }
 
-// ContentKeyExists reports whether another item of the category already uses the key.
 func ContentKeyExists(category, key string, exceptID int64) (bool, error) {
 	var exists bool
 	err := config.DB.QueryRow(`
@@ -75,7 +72,6 @@ func ContentKeyExists(category, key string, exceptID int64) (bool, error) {
 	return exists, err
 }
 
-// GetContentCategories lists every category that has settings or items (used by relation fields).
 func GetContentCategories() ([]string, error) {
 	rows, err := config.DB.Query(`SELECT category FROM content_settings UNION SELECT category FROM contents ORDER BY 1`)
 	if err != nil {
@@ -131,7 +127,6 @@ func UpdateContentStatus(category string, id int64, status bool) error {
 	return mustAffect(res)
 }
 
-// DeleteContent removes the item (its image rows cascade) and returns the image files to delete from disk.
 func DeleteContent(category string, id int64) ([]string, error) {
 	images, err := GetContentImages(id)
 	if err != nil {

@@ -9,20 +9,19 @@ import (
 )
 
 type Menu struct {
-	ID        int64     `json:"id"`
-	ParentID  *int64    `json:"parent_id"`
-	Type      string    `json:"type"`
-	Slug      string    `json:"slug"`
-	URL       string    `json:"url"`
-	Icon      string    `json:"icon"`
-	SortOrder int64     `json:"sort_order"`
-	Status    bool      `json:"status"`
-	ShowAdmin bool      `json:"show_admin"`
-	CreatedAt time.Time `json:"created_at"`
-	UpdatedAt time.Time `json:"updated_at"`
-	// Data is menus.data (JSONB): {"translation": {"uz": {"title": ...}}, ...}. Loaded by GetAllMenus.
-	Data     map[string]any `json:"data,omitempty"`
-	Children []Menu         `json:"children,omitempty"`
+	ID        int64          `json:"id"`
+	ParentID  *int64         `json:"parent_id"`
+	Type      string         `json:"type"`
+	Slug      string         `json:"slug"`
+	URL       string         `json:"url"`
+	Icon      string         `json:"icon"`
+	SortOrder int64          `json:"sort_order"`
+	Status    bool           `json:"status"`
+	ShowAdmin bool           `json:"show_admin"`
+	CreatedAt time.Time      `json:"created_at"`
+	UpdatedAt time.Time      `json:"updated_at"`
+	Data      map[string]any `json:"data,omitempty"`
+	Children  []Menu         `json:"children,omitempty"`
 }
 
 type MenuSetting struct {
@@ -179,7 +178,6 @@ func CreateMenu(m *Menu, data map[string]any) (int64, error) {
 		return 0, err
 	}
 
-	// the admin role may do everything in a new menu
 	if err := grantAdminMenuTx(tx, m.ID); err != nil {
 		return 0, err
 	}
@@ -188,7 +186,6 @@ func CreateMenu(m *Menu, data map[string]any) (int64, error) {
 		return 0, err
 	}
 
-	// page and section menus start with the default section fields (title, description, content)
 	if hasSectionSettings(m.Type) {
 		if err := createDefaultSectionSettingsTx(tx, m.ID); err != nil {
 			return 0, err
@@ -238,7 +235,6 @@ func UpdateMenu(m *Menu, data map[string]any) error {
 		return err
 	}
 
-	// changing a menu to page/section creates its default section fields once; nothing is ever deleted here
 	if hasSectionSettings(m.Type) {
 		if err := createDefaultSectionSettingsTx(tx, m.ID); err != nil {
 			return err
@@ -310,7 +306,6 @@ func ReorderMenus(items []MenuSortItem) error {
 	return tx.Commit()
 }
 
-// ErrMenuHasContent is returned when a menu (or one of its children) still has page sections.
 var ErrMenuHasContent = errors.New("menu has page content")
 
 func GetMenuSettings(excludeSection bool) ([]MenuSetting, error) {
@@ -358,9 +353,6 @@ func GetMenuSettings(excludeSection bool) ([]MenuSetting, error) {
 	return settings, nil
 }
 
-// saveMenuDataTx merges data into menus.data (JSONB), keeping keys that are not submitted:
-//
-//	{"translation": {"ru": {"title": "..."}, "uz": {...}}, "<common key>": "<value>"}
 func saveMenuDataTx(tx *sql.Tx, menuID int64, data map[string]any) error {
 	if len(data) == 0 {
 		return nil
@@ -377,7 +369,6 @@ func saveMenuDataTx(tx *sql.Tx, menuID int64, data map[string]any) error {
 	return err
 }
 
-// GetMenuFieldValues reads menus.data: translation.<locale>.<key> and the root-level common values.
 func GetMenuFieldValues(menuID int64) (map[string]map[string]string, map[string]string, error) {
 	tr := map[string]map[string]string{}
 	common := map[string]string{}
@@ -407,7 +398,6 @@ func GetMenuFieldValues(menuID int64) (map[string]map[string]string, map[string]
 	return tr, common, nil
 }
 
-// DeleteMenu deletes a menu with its images and returns the image files to remove from disk.
 func DeleteMenu(id int64) ([]string, error) {
 	var count int
 	err := config.DB.QueryRow(`
@@ -431,7 +421,6 @@ func DeleteMenu(id int64) ([]string, error) {
 	}
 	defer tx.Rollback()
 
-	// menu_images has no ON DELETE CASCADE, so remove the rows first
 	files := []string{}
 	rows, err := tx.Query(`DELETE FROM menu_images WHERE menu_id = $1 RETURNING COALESCE(image, '')`, id)
 	if err != nil {
@@ -457,7 +446,6 @@ func DeleteMenu(id int64) ([]string, error) {
 	return files, tx.Commit()
 }
 
-// GetMenuOptions returns the menus that can be chosen as a parent (sections excluded, excludeID left out).
 func GetMenuOptions(excludeID int64) ([]Menu, error) {
 	rows, err := config.DB.Query(`
 		SELECT
@@ -474,7 +462,7 @@ func GetMenuOptions(excludeID int64) ([]Menu, error) {
 		FROM menus
 		WHERE id != $1 AND COALESCE(type, '') != 'section'
 		ORDER BY sort_order ASC, id ASC
-	`, excludeID) // excludeID = 0 on the create form: nothing is excluded
+	`, excludeID)
 	if err != nil {
 		return nil, err
 	}
@@ -496,7 +484,6 @@ func GetMenuOptions(excludeID int64) ([]Menu, error) {
 	return menus, rows.Err()
 }
 
-// GetMenuIDBySlug finds a menu by its slug (used by relation fields); sql.ErrNoRows when there is none.
 func GetMenuIDBySlug(slug string) (int64, error) {
 	var id int64
 	err := config.DB.QueryRow(`SELECT id FROM menus WHERE slug = $1 ORDER BY id LIMIT 1`, slug).Scan(&id)

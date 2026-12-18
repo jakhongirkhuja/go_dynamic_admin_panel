@@ -82,7 +82,7 @@ func UpdateUser(c *gin.Context) {
 
 	hash := []byte{}
 	var err error
-	if password != "" { // empty = keep the current password
+	if password != "" {
 		hash, err = bcrypt.GenerateFromPassword([]byte(password), bcrypt.DefaultCost)
 	}
 	if err == nil {
@@ -124,8 +124,6 @@ func UpdateUserStatus(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"id": id, "status": status})
 }
-
-// ---------- Helpers ----------
 
 func renderUserIndex(c *gin.Context, status int, errMsg string) {
 	users, err := models.GetAllUsers()
@@ -173,7 +171,6 @@ func bindUser(c *gin.Context, id int64) (models.User, string) {
 	}, c.PostForm("password")
 }
 
-// validateUser returns an error message, or "" when the form is valid (same rules as the Laravel requests).
 func validateUser(u models.User, password string, isNew bool) string {
 	switch {
 	case u.Name == "" || len(u.Name) > 255:
@@ -198,7 +195,6 @@ func validateUser(u models.User, password string, isNew bool) string {
 	return ""
 }
 
-// parseRowID and handleRowError are shared by users and roles.
 func parseRowID(c *gin.Context) (int64, bool) {
 	id, err := strconv.ParseInt(c.Param("id"), 10, 64)
 	if err != nil || id <= 0 {

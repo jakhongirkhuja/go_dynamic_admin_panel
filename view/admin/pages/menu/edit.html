@@ -33,7 +33,6 @@
                     {{ end }}
 
                     <div class="row">
-                        <!-- Переводимые поля: по вкладке на язык -->
                         <div class="col-12 mt-3">
                             <ul class="nav nav-tabs mb-2" role="tablist">
                                 {{ range $i, $l := $f.Langs }}
@@ -58,7 +57,6 @@
                             </div>
                         </div>
 
-                        <!-- Непереводимые поля -->
                         <div class="col-12">
                             <hr>
                             {{ range $f.Common }}
@@ -174,7 +172,6 @@
 </div>
 {{ end }}
 
-{{/* Одно динамическое поле (аналог блока @if($setting->type == ...)) */}}
 {{ define "menu-edit-field" }}
 <div class="form-group">
     <label>{{ t .Label }}</label>
@@ -207,7 +204,6 @@
             .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
     }
 
-    // Очистка slug при вводе
     document.addEventListener('input', function (e) {
         if (e.target.classList.contains('slug')) {
             e.target.value = e.target.value
@@ -222,8 +218,6 @@
         const slugBlock = document.getElementById('menu-slug');
         const urlBlock = document.getElementById('menu-url');
 
-        // Показ slug / url в зависимости от типа
-        // page and section items have a slug
         function hasSlug(type) { return type === 'page' || type === 'section'; }
 
         function toggleFields() {
@@ -235,7 +229,6 @@
         toggleFields();
 
         if (document.getElementById('auto-slug').value === '1') {
-        // Автогенерация slug из первого поля первого языка (только для нового/пустого пункта)
         const firstInput = document.querySelector('.tab-content input');
         const slugInput = document.querySelector('#menu-slug input');
         if (firstInput && slugInput) {
@@ -249,7 +242,6 @@
         }
         }
 
-        // select2 для родителя
         if (window.jQuery && jQuery.fn.select2) {
             jQuery('#menu-parent').select2({
                 width: '100%',

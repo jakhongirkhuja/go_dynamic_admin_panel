@@ -19,7 +19,6 @@ const (
 	settingsPage     = "admin/pages/settings/index"
 )
 
-// settingLangView is one language tab of the settings form.
 type settingLangView struct {
 	Code, Name, Flag                     string
 	Default                              bool
@@ -53,7 +52,6 @@ func SaveSettings(c *gin.Context) {
 	}
 	langs, _ := models.GetAllLangs()
 
-	// translated fields: only the languages on the form change, the others keep their values
 	fields := []struct {
 		name  string
 		texts *models.Texts
@@ -104,7 +102,6 @@ func SaveSettings(c *gin.Context) {
 		}
 	}
 	if msg == "" && s.AdminIPs != "" {
-		// a wrong list would lock everybody out, you included
 		if ips, bad := helpers.SplitIPList(s.AdminIPs); bad != "" {
 			msg = "Invalid IP address: " + bad
 		} else if len(ips) == 0 || !helpers.AdminIPAllowed(s.AdminIPs, c.ClientIP()) {
@@ -132,8 +129,6 @@ func SaveSettings(c *gin.Context) {
 	c.Redirect(http.StatusFound, settingsBasePath)
 }
 
-// ---------- Helpers ----------
-
 func pageIDs(raw []string) []int64 {
 	ids := []int64{}
 	for _, r := range raw {
@@ -159,7 +154,6 @@ func renderSettings(c *gin.Context, status int, s models.Setting, errMsg string)
 		})
 	}
 
-	// the "search" and "sorting" lists offer the page menus
 	menus, _ := models.GetAllMenus()
 	picked := func(ids []int64, id int64) bool {
 		for _, v := range ids {

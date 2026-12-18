@@ -7,13 +7,8 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Settings-driven form fields, shared by page sections and content.
-// "relation" fields are not handled here (see buildRelationViews / parseSectionRelations).
-
-// buildFieldViews splits the settings into one field list per language and one common list.
 func buildFieldViews(langs []models.Lang, settings []models.MenuSettingInput,
 	tr map[string]map[string]string, common map[string]string) ([]menuLangView, []menuFieldView) {
-
 	langViews := []menuLangView{}
 	for _, l := range langs {
 		lv := menuLangView{Code: l.Code, Name: l.Name, Flag: l.FlagIcon}
@@ -39,7 +34,6 @@ func buildFieldViews(langs []models.Lang, settings []models.MenuSettingInput,
 	return langViews, commonViews
 }
 
-// parseFields reads translations[<locale>][<key>] and the common fields named in the settings.
 func parseFields(c *gin.Context, settings []models.MenuSettingInput) (map[string]map[string]string, map[string]string) {
 	tr := map[string]map[string]string{}
 	common := map[string]string{}

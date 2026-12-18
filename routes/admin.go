@@ -13,20 +13,18 @@ import (
 func registerAdminRoutes(r *gin.Engine) {
 	r.Use(middleware.ErrorHandler())
 	admin := r.Group("/admin")
-	admin.Use(middleware.AdminLocale(), middleware.AdminIPGuard()) // other IP addresses (settings: admin_ips) go to the main page
+	admin.Use(middleware.AdminLocale(), middleware.AdminIPGuard())
 	admin.GET("/login", controller.ShowLogin)
 	admin.POST("/login", controller.Login)
 	admin.GET("/login/captcha", controller.LoginCaptcha)
 
 	admin = admin.Group("")
-	admin.Use(middleware.AdminAuth(), middleware.AdminCSRF()) // everything below needs a login and the CSRF token of it
+	admin.Use(middleware.AdminAuth(), middleware.AdminCSRF())
 	{
 		admin.GET("/", controller.Dashboard)
 		admin.POST("/logout", controller.Logout)
 		admin.POST("/locale", controller.SetAdminLocale)
 
-		// users, roles, menus, settings, forms, languages, social links and posts: administrators only.
-		// Content and page sections below are open to roles that have the right in the menu.
 		adminOnly := admin.Group("", middleware.AdminOnly())
 
 		users := adminOnly.Group("/users")
@@ -98,20 +96,19 @@ func registerAdminRoutes(r *gin.Engine) {
 			menus.GET("/settings", controller.MenuSettings)
 			menus.POST("/settings", controller.UpdateMenuSettings)
 			menus.POST("", controller.CreateMenu)
-			menus.POST("/sort-order", controller.UpdateMenusSortOrder) // новое (drag-and-drop)
+			menus.POST("/sort-order", controller.UpdateMenusSortOrder)
 			menus.GET("/:id", controller.ShowMenu)
 			menus.GET("/:id/edit", controller.ShowEditMenuForm)
 			menus.POST("/:id/update", controller.UpdateMenu)
 			menus.POST("/:id/delete", controller.DeleteMenu)
 
-			// called by the media modal (edit form)
 			menus.POST("/:id/images/upload", controller.MenuImageStore.UploadHandler)
 			menus.POST("/:id/images/order", controller.MenuImageStore.OrderHandler)
 			menus.POST("/:id/images/main", controller.MenuImageStore.MainHandler)
 			menus.POST("/:id/images/delete", controller.MenuImageStore.DeleteHandler)
 
-			menus.POST("/:id/status", controller.UpdateMenuStatus) // новое (переключатель)
-			menus.POST("/:id/sort", controller.UpdateMenuSort)     // новое
+			menus.POST("/:id/status", controller.UpdateMenuStatus)
+			menus.POST("/:id/sort", controller.UpdateMenuSort)
 		}
 
 		socials := adminOnly.Group("/social-links")
@@ -138,14 +135,12 @@ func registerAdminRoutes(r *gin.Engine) {
 			contents.POST("/item/:id/delete", middleware.ContentAccess(models.ActionDelete), controller.DeleteContent)
 			contents.POST("/item/:id/status", middleware.ContentAccess(models.ActionUpdate), controller.UpdateContentStatus)
 
-			// called by the media modal (edit form)
 			contents.POST("/item/:id/images/upload", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.UploadHandler)
 			contents.POST("/item/:id/images/order", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.OrderHandler)
 			contents.POST("/item/:id/images/main", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.MainHandler)
 			contents.POST("/item/:id/images/delete", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.DeleteHandler)
 		}
 
-		// Sections of a page menu: /admin/pages/<slug>/section/<menu id>/...
 		sections := admin.Group("/pages/:slug/section/:id")
 		{
 			sections.GET("/items", middleware.SectionAccess(models.ActionRead), controller.IndexSections)
@@ -160,7 +155,6 @@ func registerAdminRoutes(r *gin.Engine) {
 			sections.POST("/item/:section_id/status", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionStatus)
 			sections.POST("/item/:section_id/sort", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionSort)
 
-			// called by the media modal
 			sections.POST("/item/:section_id/images/upload", middleware.SectionAccess(models.ActionUpdate), controller.SectionImageStore.UploadHandler)
 			sections.POST("/item/:section_id/images/order", middleware.SectionAccess(models.ActionUpdate), controller.SectionImageStore.OrderHandler)
 			sections.POST("/item/:section_id/images/main", middleware.SectionAccess(models.ActionUpdate), controller.SectionImageStore.MainHandler)
@@ -169,8 +163,6 @@ func registerAdminRoutes(r *gin.Engine) {
 	}
 }
 
-// registerAdminFallback sends every unknown /admin/... address to the dashboard. The guards of the admin group run
-// there: other IP addresses go to the main page and visitors without a login to the login page.
 func registerAdminFallback(r *gin.Engine) {
 	r.NoRoute(func(c *gin.Context) {
 		p := c.Request.URL.Path

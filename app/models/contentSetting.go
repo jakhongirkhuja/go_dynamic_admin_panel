@@ -7,7 +7,6 @@ import (
 	"strings"
 )
 
-// GetContentSettings returns the form fields of one content category, ordered by sort_order.
 func GetContentSettings(category string) ([]MenuSettingInput, error) {
 	rows, err := config.DB.Query(`
 		SELECT id, key, label, type, sort_order, COALESCE(options::text, ''), required, is_translatable
@@ -36,8 +35,6 @@ func GetContentSettings(category string) ([]MenuSettingInput, error) {
 	return out, rows.Err()
 }
 
-// SaveContentSettings makes the settings of one category match the submitted list:
-// rows with an ID are updated, rows without are inserted, the others are deleted.
 func SaveContentSettings(category string, items []MenuSettingInput) error {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -47,7 +44,7 @@ func SaveContentSettings(category string, items []MenuSettingInput) error {
 
 	keep := []string{}
 	for _, it := range items {
-		var opts any // nil = SQL NULL (no options)
+		var opts any
 		if len(it.Options) > 0 {
 			b, err := json.Marshal(it.Options)
 			if err != nil {

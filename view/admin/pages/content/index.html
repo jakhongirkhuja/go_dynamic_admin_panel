@@ -130,7 +130,6 @@
 <script>
     var contentBase = document.getElementById('content-base').value;
 
-    // Status switch
     document.querySelectorAll('.lang-status-switch').forEach(function (el) {
         el.addEventListener('change', function () {
             var self = this;
@@ -150,7 +149,6 @@
         });
     });
 
-    // Delete modal
     $(document).on('click', '.delete-btn', function (e) {
         e.preventDefault();
         $('#deleteForm').attr('action', $(this).data('url'));

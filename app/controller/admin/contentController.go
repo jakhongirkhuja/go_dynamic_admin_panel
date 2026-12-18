@@ -17,9 +17,6 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// Content: items of a category taken from the URL (/admin/content/list, /admin/content/country, ...).
-// Each category has its own field settings.
-
 const (
 	contentIndexPage    = "admin/pages/content/index"
 	contentCreatePage   = "admin/pages/content/create"
@@ -31,7 +28,7 @@ var contentCategoryPattern = regexp.MustCompile(`^[a-zA-Z0-9_-]+$`)
 
 type contentContext struct {
 	Category string
-	Base     string // /admin/content/<category>
+	Base     string
 }
 
 func loadContentContext(c *gin.Context) (contentContext, bool) {
@@ -57,8 +54,6 @@ func contentData(ctx contentContext, extra gin.H) gin.H {
 	return data
 }
 
-// ---------- Pages ----------
-
 func IndexContents(c *gin.Context) {
 	ctx, ok := loadContentContext(c)
 	if !ok {
@@ -74,7 +69,6 @@ func IndexContents(c *gin.Context) {
 		return
 	}
 
-	// countries are shown alphabetically
 	if ctx.Category == "country" {
 		title := func(item models.Content) string {
 			return strings.ToLower(fmt.Sprint(helpers.SectionValue(item.Data, "title")))
@@ -211,8 +205,6 @@ func UpdateContentStatus(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"id": id, "status": status})
 }
 
-// ---------- Settings (the fields of one category) ----------
-
 func ContentSettings(c *gin.Context) {
 	ctx, ok := loadContentContext(c)
 	if !ok {
@@ -269,8 +261,6 @@ func buildContentSettingsPage(ctx contentContext, rows []models.MenuSettingInput
 	return page
 }
 
-// ---------- Form view (data for create.html / edit.html) ----------
-
 type contentFormView struct {
 	Action    string
 	BackURL   string
@@ -282,7 +272,6 @@ type contentFormView struct {
 
 func renderContentForm(c *gin.Context, status int, page string, ctx contentContext,
 	item models.Content, tr map[string]map[string]string, common map[string]string, errMsg string) {
-
 	langs, err := models.GetAllLangs()
 	if err != nil {
 		log.Printf("renderContentForm langs error: %v", err)
@@ -313,7 +302,7 @@ func renderContentForm(c *gin.Context, status int, page string, ctx contentConte
 
 	data := contentData(ctx, gin.H{"form": form})
 	for k, v := range ContentImageStore.MediaData(fmt.Sprintf("%s/item/%d", ctx.Base, item.ID), item.ID, files) {
-		if k != "Category" { // the modal's Category key must not replace ours
+		if k != "Category" {
 			data[k] = v
 		}
 	}
@@ -322,8 +311,6 @@ func renderContentForm(c *gin.Context, status int, page string, ctx contentConte
 	}
 	controller.RenderPageWithStatus(c, status, page, data)
 }
-
-// ---------- Helpers ----------
 
 func bindContent(c *gin.Context, category string, id int64) models.Content {
 	return models.Content{
@@ -342,7 +329,6 @@ func parseContentFields(c *gin.Context, category string) (map[string]map[string]
 	return parseFields(c, settings)
 }
 
-// checkContentKey: in the "list" category every item needs its own "key" (a non-translatable field).
 func checkContentKey(category string, common map[string]string, id int64) string {
 	if category != "list" {
 		return ""

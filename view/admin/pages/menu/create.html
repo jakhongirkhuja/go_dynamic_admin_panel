@@ -33,7 +33,6 @@
                     {{ end }}
 
                     <div class="row">
-                        <!-- Переводимые поля: по вкладке на язык -->
                         <div class="col-12 mt-3">
                             <ul class="nav nav-tabs mb-2" role="tablist">
                                 {{ range $i, $l := $f.Langs }}
@@ -58,7 +57,6 @@
                             </div>
                         </div>
 
-                        <!-- Непереводимые поля -->
                         <div class="col-12">
                             <hr>
                             {{ range $f.Common }}
@@ -175,7 +173,6 @@
 </div>
 {{ end }}
 
-{{/* Одно динамическое поле (аналог блока @if($setting->type == ...)) */}}
 {{ define "menu-create-field" }}
 <div class="form-group">
     <label>{{ t .Label }}</label>
@@ -224,7 +221,6 @@
         const urlBlock = document.getElementById('menu-url');
 
 
-        // page and section items have a slug
         function hasSlug(type) { return type === 'page' || type === 'section'; }
 
         function toggleFields() {
@@ -250,7 +246,6 @@
         }
         }
 
-        // select2 для родителя
         if (window.jQuery && jQuery.fn.select2) {
             jQuery('#menu-parent').select2({
                 width: '100%',

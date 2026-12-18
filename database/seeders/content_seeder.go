@@ -15,7 +15,6 @@ type contentField struct {
 	translatable bool
 }
 
-// seedContentSettings creates the fields of the "list" and "country" categories.
 func seedContentSettings() {
 	categories := map[string][]contentField{
 		"list": {
@@ -37,7 +36,7 @@ func seedContentSettings() {
 			log.Fatalf("Failed to count content_settings: %v", err)
 		}
 		if count > 0 {
-			continue // keep the fields that are already configured
+			continue
 		}
 		for i, f := range fields {
 			_, err := config.DB.Exec(`
@@ -51,7 +50,6 @@ func seedContentSettings() {
 	}
 }
 
-// seedCountries fills the "country" category (names sorted by the English title in the data file).
 func seedCountries() {
 	var count int
 	if err := config.DB.QueryRow(`SELECT COUNT(*) FROM contents WHERE category = 'country'`).Scan(&count); err != nil {

@@ -9,17 +9,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-// AdminSessionCookie holds the token of the login (the hash of it is in admin_sessions).
 const AdminSessionCookie = "admin_session"
 
-// AdminIPGuard closes the whole /admin area for other IP addresses when "admin_ips" is set in the settings:
-// they are sent to the main page, and the panel does not even show that it exists.
 func AdminIPGuard() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		s, err := models.GetSetting()
 		if err != nil {
 			log.Printf("AdminIPGuard GetSetting error: %v", err)
-			c.AbortWithStatus(http.StatusServiceUnavailable) // without the settings the restriction is unknown: stay closed
+			c.AbortWithStatus(http.StatusServiceUnavailable)
 			return
 		}
 		if !helpers.AdminIPAllowed(s.AdminIPs, c.ClientIP()) {
@@ -31,7 +28,6 @@ func AdminIPGuard() gin.HandlerFunc {
 	}
 }
 
-// AdminAuth lets only signed-in, active users with an active role through. The rest go to the login page.
 func AdminAuth() gin.HandlerFunc {
 	return func(c *gin.Context) {
 		token, err := c.Cookie(AdminSessionCookie)
@@ -43,7 +39,7 @@ func AdminAuth() gin.HandlerFunc {
 				c.Next()
 				return
 			}
-			models.DeleteAdminSession(token) // expired, user switched off or deleted
+			models.DeleteAdminSession(token)
 			ClearAdminSessionCookie(c)
 		}
 		c.Redirect(http.StatusSeeOther, "/admin/login")

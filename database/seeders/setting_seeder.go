@@ -5,8 +5,6 @@ import (
 	"log"
 )
 
-// seedSettings creates the site settings row (uz, ru and en texts). On an existing row it only adds the
-// languages that are missing in each field: texts that are already there are never changed.
 func seedSettings() {
 	_, err := config.DB.Exec(`
 		INSERT INTO settings (id, title, meta_description, meta_keywords, week_short, week_long, month_short, month_long, default_lang, status)

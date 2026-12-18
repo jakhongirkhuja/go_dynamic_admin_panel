@@ -8,7 +8,6 @@ import (
 	"golang.org/x/crypto/bcrypt"
 )
 
-// seedUsers creates the first users. Their password comes from SEED_USER_PASSWORD (.env), never from the code.
 func seedUsers() {
 	var count int
 	if err := config.DB.QueryRow("SELECT COUNT(*) FROM users").Scan(&count); err != nil {

@@ -37,12 +37,15 @@ func RenderPageWithStatus(c *gin.Context, status int, viewName string, pageData 
 		pageData["languages"] = langs
 	}
 
-	// interface language (set by the AdminLocale middleware; Uzbek by default)
 	locale := helpers.NormalizeAdminLocale(c.GetString("admin_locale"))
 	pageData["lang"] = locale
 	pageData["current_lang_label"] = helpers.AdminLocaleLabel(locale)
 	pageData["adminLanguages"] = helpers.AdminLanguages
-	isAdmin := true // pages outside the admin panel are not filtered
+	pageData["theme"] = "light"
+	if theme, err := c.Cookie("admin_theme"); err == nil && theme == "dark" {
+		pageData["theme"] = "dark"
+	}
+	isAdmin := true
 	var rolePerms map[int64]models.Permission
 	if au, ok := c.Get("auth_user"); ok {
 		if su, ok := au.(models.SessionUser); ok {
@@ -59,7 +62,6 @@ func RenderPageWithStatus(c *gin.Context, status int, viewName string, pageData 
 		}
 	}
 	pageData["isAdmin"] = isAdmin
-	// rights of the user in the menu of the page (everything outside content / page sections: administrators only)
 	if _, ok := pageData["can"]; !ok {
 		if p, ok := c.Get("can"); ok {
 			pageData["can"] = p
@@ -77,7 +79,6 @@ func RenderPageWithStatus(c *gin.Context, status int, viewName string, pageData 
 	if strings.HasPrefix(cleanName, "admin/") {
 		section = "admin"
 
-		// sidebar "Sahifalar": top-level menus with children (analog of $globalmenus in Laravel)
 		if _, ok := pageData["globalmenus"]; !ok {
 			flat, err := models.GetAllMenus()
 			if err != nil {
@@ -85,7 +86,7 @@ func RenderPageWithStatus(c *gin.Context, status int, viewName string, pageData 
 			}
 			tree := models.BuildMenuTree(flat)
 			if !isAdmin {
-				tree = models.FilterMenusByRead(tree, rolePerms) // the sidebar shows only what the role may read
+				tree = models.FilterMenusByRead(tree, rolePerms)
 			}
 			pageData["globalmenus"] = tree
 		}
@@ -101,7 +102,6 @@ func RenderPageWithStatus(c *gin.Context, status int, viewName string, pageData 
 		c.String(http.StatusInternalServerError, err.Error())
 		return
 	}
-	// partials that live next to the page, e.g. view/admin/pages/menu/component/*.html
 	pageComponents, err := filepath.Glob(filepath.Join(filepath.Dir(pageFile), "component", "*.html"))
 	if err != nil {
 		c.String(http.StatusInternalServerError, err.Error())
@@ -128,7 +128,6 @@ func RenderPageWithStatus(c *gin.Context, status int, viewName string, pageData 
 	}
 }
 
-// withMediaMessages adds the translated texts of the upload window to the JSON config of the media modal.
 func withMediaMessages(raw, locale string) string {
 	cfg := map[string]any{}
 	if err := json.Unmarshal([]byte(raw), &cfg); err != nil {

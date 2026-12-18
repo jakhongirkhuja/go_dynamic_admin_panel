@@ -2,7 +2,6 @@ package models
 
 import "DynamicAdmin/config"
 
-// User is an admin panel account. The password hash is never loaded into it.
 type User struct {
 	ID       int64
 	Name     string
@@ -44,7 +43,6 @@ func GetUserByID(id int64) (User, error) {
 	return scanUser(config.DB.QueryRow(userSelect+` WHERE u.id = $1`, id))
 }
 
-// UsernameExists reports whether another user already has the username.
 func UsernameExists(username string, exceptID int64) (bool, error) {
 	var exists bool
 	err := config.DB.QueryRow(`SELECT EXISTS (SELECT 1 FROM users WHERE username = $1 AND id != $2)`, username, exceptID).Scan(&exists)
@@ -59,7 +57,6 @@ func CreateUser(u *User, passwordHash string) error {
 	`, u.Name, u.Username, passwordHash, u.Status, u.RoleID).Scan(&u.ID)
 }
 
-// UpdateUser keeps the current password when passwordHash is empty.
 func UpdateUser(u *User, passwordHash string) error {
 	res, err := config.DB.Exec(`
 		UPDATE users

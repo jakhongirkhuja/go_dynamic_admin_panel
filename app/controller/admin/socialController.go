@@ -115,7 +115,6 @@ func DeleteSocial(c *gin.Context) {
 	c.Redirect(http.StatusFound, socialsBasePath)
 }
 
-// UpdateSocialStatus is called by the switch on the list page.
 func UpdateSocialStatus(c *gin.Context) {
 	id, ok := parseSocialID(c)
 	if !ok {
@@ -134,8 +133,6 @@ func UpdateSocialStatus(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"success": true, "id": id, "status": status})
 }
-
-// ---------- Helpers ----------
 
 func renderSocialForm(c *gin.Context, status int, page string, social models.Social, errMsg string) {
 	action := socialsBasePath
@@ -168,7 +165,6 @@ func bindSocial(c *gin.Context, id int64) models.Social {
 	}
 }
 
-// validateSocial returns an error message, or "" when the form is valid (same rules as the Laravel request).
 func validateSocial(s models.Social) string {
 	switch {
 	case s.Name == "":

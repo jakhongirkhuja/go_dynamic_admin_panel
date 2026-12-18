@@ -112,7 +112,6 @@
     (function () {
         var el = document.getElementById('media-config');
         var config = JSON.parse(el.textContent);
-        // Handles MediaConfig passed from Go as a JSON string
         if (typeof config === 'string') config = JSON.parse(config);
 
         config.messages = Object.assign({
@@ -140,7 +139,6 @@
             waitChanges: 'Дождитесь сохранения изменений.'
         }, config.messages);
 
-        // Fallbacks used only when Go does not send these values
         config = Object.assign({
             types: {
                 jpg: ['image/jpeg'],

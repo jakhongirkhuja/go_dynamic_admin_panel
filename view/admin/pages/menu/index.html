@@ -80,7 +80,6 @@
 </div>
 {{ end }}
 
-{{/* Рекурсивный пункт меню (аналог components/menu-item.blade.php) */}}
 {{ define "menu-tree-item" }}
 {{ $title := SectionValue .Data "title" }}
 <li class="menu__item" data-id="{{ .ID }}">
@@ -135,7 +134,6 @@
         return h;
     }
 
-    // Status switch
     document.querySelectorAll('.lang-status-switch').forEach(function (el) {
         el.addEventListener('change', function () {
             var self = this;
@@ -155,7 +153,6 @@
         });
     });
 
-    // Sort number input (аналог sort-form.blade.php)
     document.querySelectorAll('form.sort_submit').forEach(function (form) {
         form.addEventListener('submit', function (e) {
             e.preventDefault();
@@ -173,7 +170,6 @@
     function menuSwitch() {
         var items = document.querySelectorAll('.menu__item');
 
-        // Initialize all submenus
         items.forEach(function (item) {
             var submenu = item.querySelector(':scope > .menu__bottom');
             if (!submenu) return;
@@ -194,7 +190,6 @@
 
                 var isActive = item.classList.contains('active');
 
-                // Collapse siblings
                 Array.from(item.parentElement.children)
                     .filter(function (i) { return i !== item && i.classList.contains('menu__item'); })
                     .forEach(collapseItem);
@@ -246,7 +241,6 @@
                 if (toggle) toggle.textContent = '+';
             });
 
-            // Collapse nested children
             item.querySelectorAll(':scope .menu__item.active').forEach(function (nested) {
                 var nestedSub = nested.querySelector(':scope > .menu__bottom');
                 if (nestedSub) {
@@ -263,7 +257,6 @@
 
     menuSwitch();
 
-    // Drag & drop sorting (each level separately)
     document.querySelectorAll('ul.menu, ul.menu__bottom').forEach(function (ul) {
         new Sortable(ul, {
             animation: 150,
@@ -286,7 +279,6 @@
         });
     });
 
-    // Delete modal
     $(document).on('click', '.delete-btn', function (e) {
         e.preventDefault();
         $('#deleteForm').attr('action', $(this).data('url'));

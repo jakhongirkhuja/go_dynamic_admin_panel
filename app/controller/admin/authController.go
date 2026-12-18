@@ -23,10 +23,8 @@ const (
 	deviceCookie  = "login_device"
 )
 
-// dummyHash is compared when the username does not exist, so the answer takes as long as for a real account.
 var dummyHash, _ = bcrypt.GenerateFromPassword([]byte("dummy-password-for-timing"), bcrypt.DefaultCost)
 
-// renderLogin shows the login page with a fresh captcha. The login page is a page of its own, outside the app layout.
 func renderLogin(c *gin.Context, status int, errors ...string) {
 	token, svg := helpers.NewCaptcha()
 	setCaptchaCookie(c, token)
@@ -43,8 +41,12 @@ func renderLogin(c *gin.Context, status int, errors ...string) {
 	c.Header("Content-Type", "text/html; charset=utf-8")
 	c.Header("Cache-Control", "no-store")
 	c.Status(status)
+	theme := "light"
+	if v, err := c.Cookie("admin_theme"); err == nil && v == "dark" {
+		theme = "dark"
+	}
 	if err := tmpl.ExecuteTemplate(c.Writer, loginTemplate, gin.H{
-		"lang": locale, "errors": errors, "captcha": svg, "year": time.Now().Year(),
+		"theme": theme, "lang": locale, "errors": errors, "captcha": svg, "year": time.Now().Year(),
 	}); err != nil {
 		log.Printf("login template execute error: %v", err)
 	}
@@ -57,7 +59,6 @@ func setCaptchaCookie(c *gin.Context, token string) {
 	})
 }
 
-// loginDevice is a random id of the browser (the "device" budget of the attempt limit).
 func loginDevice(c *gin.Context) string {
 	device, err := c.Cookie(deviceCookie)
 	if err != nil || len(device) != 32 {
@@ -90,7 +91,6 @@ func ShowLogin(c *gin.Context) {
 	renderLogin(c, http.StatusOK)
 }
 
-// LoginCaptcha gives a new captcha image (the "reload" button of the login page).
 func LoginCaptcha(c *gin.Context) {
 	token, svg := helpers.NewCaptcha()
 	setCaptchaCookie(c, token)
@@ -110,7 +110,7 @@ func Login(c *gin.Context) {
 	}
 
 	captchaToken, _ := c.Cookie(helpers.CaptchaCookie)
-	captchaOK := helpers.CheckCaptcha(captchaToken, c.PostForm("captcha")) // always checked: it is used up either way
+	captchaOK := helpers.CheckCaptcha(captchaToken, c.PostForm("captcha"))
 	if username == "" || password == "" {
 		renderLogin(c, http.StatusUnprocessableEntity, "Enter the username and the password.")
 		return
@@ -122,7 +122,7 @@ func Login(c *gin.Context) {
 
 	u, hash, err := models.LoginUser(username)
 	if err != nil {
-		hash = string(dummyHash) // unknown username: still spend the time of a password check
+		hash = string(dummyHash)
 	}
 	passwordOK := bcrypt.CompareHashAndPassword([]byte(hash), []byte(password)) == nil
 	if err != nil || !passwordOK {
@@ -144,7 +144,6 @@ func Login(c *gin.Context) {
 		renderLogin(c, http.StatusInternalServerError, "Something went wrong. Please try again.")
 		return
 	}
-	// a login the browser had before is replaced
 	if old, err := c.Cookie(middleware.AdminSessionCookie); err == nil && old != "" {
 		models.DeleteAdminSession(old)
 	}

@@ -23,12 +23,10 @@ const (
 	sectionSettingsPage = "admin/pages/section/settings"
 )
 
-// ---------- Context: the menu (page) the sections belong to ----------
-
 type sectionContext struct {
 	Menu models.Menu
-	Slug string // page slug from the URL
-	Base string // /admin/pages/<slug>/section/<id>
+	Slug string
+	Base string
 }
 
 func loadSectionContext(c *gin.Context) (sectionContext, bool) {
@@ -65,8 +63,6 @@ func parseSectionID(c *gin.Context) (int64, bool) {
 	}
 	return id, true
 }
-
-// ---------- Pages ----------
 
 func IndexSections(c *gin.Context) {
 	ctx, ok := loadSectionContext(c)
@@ -195,8 +191,6 @@ func DeleteSection(c *gin.Context) {
 	c.Redirect(http.StatusFound, ctx.Base+"/items")
 }
 
-// ---------- AJAX: status / sort ----------
-
 func UpdateSectionStatus(c *gin.Context) {
 	id, ok := parseSectionID(c)
 	if !ok {
@@ -228,8 +222,6 @@ func UpdateSectionSort(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"id": id, "sort_order": sortOrder})
 }
-
-// ---------- Settings (the form fields of this page) ----------
 
 func SectionSettings(c *gin.Context) {
 	ctx, ok := loadSectionContext(c)
@@ -270,7 +262,6 @@ func UpdateSectionSettings(c *gin.Context) {
 
 	items := parseSettingsForm(c)
 
-	// keys must be unique inside one page
 	seen := map[string]bool{}
 	for _, it := range items {
 		if seen[it.Key] {
@@ -301,13 +292,12 @@ func UpdateSectionSettings(c *gin.Context) {
 }
 
 func buildSectionSettingsPage(ctx sectionContext, rows []models.MenuSettingInput) menuSettingsPage {
-	page := buildMenuSettingsPage(rows) // same field list as the menu settings page
+	page := buildMenuSettingsPage(rows)
 	page.Title = "Section Settings"
 	page.Description = "Fields shown in the section create and edit forms."
 	page.BackURL = ctx.Base + "/items"
 	page.ActionURL = ctx.Base + "/settings"
 
-	// every field can become a relation to another page's sections
 	menus := relationMenuOptions(ctx.Menu.ID)
 	for i := range page.Fields {
 		page.Fields[i].Menus = menus
@@ -316,14 +306,12 @@ func buildSectionSettingsPage(ctx sectionContext, rows []models.MenuSettingInput
 	return page
 }
 
-// ---------- Form view (data for create.html / edit.html) ----------
-
 type sectionFormView struct {
 	Action    string
 	BackURL   string
 	IsEdit    bool
 	Langs     []menuLangView
-	Relations []sectionRelationView // fields of type "relation"
+	Relations []sectionRelationView
 	Common    []menuFieldView
 	Slug      string
 	PublishAt string
@@ -333,7 +321,6 @@ type sectionFormView struct {
 
 func renderSectionForm(c *gin.Context, status int, page string, ctx sectionContext,
 	section models.PageSection, tr map[string]map[string]string, common map[string]string, errMsg string) {
-
 	isEdit := section.ID > 0
 
 	action := ctx.Base + "/store"
@@ -357,7 +344,7 @@ func renderSectionForm(c *gin.Context, status int, page string, ctx sectionConte
 		Slug:      section.Slug,
 		PublishAt: section.PublishAt.Format("2006-01-02"),
 		Status:    section.Status,
-		AutoSlug:  section.Slug == "", // fill from the title only while no slug exists
+		AutoSlug:  section.Slug == "",
 	}
 
 	form.Langs, form.Common = buildFieldViews(langs, settings, tr, common)
@@ -389,14 +376,13 @@ func renderSectionForm(c *gin.Context, status int, page string, ctx sectionConte
 	controller.RenderPageWithStatus(c, status, page, data)
 }
 
-// sectionFieldValues reads translation.<locale>.<key> and the root-level common values from section.data.
 func sectionFieldValues(data map[string]any) (map[string]map[string]string, map[string]string) {
 	tr := map[string]map[string]string{}
 	common := map[string]string{}
 
 	for key, val := range data {
 		if key == "relations" {
-			continue // handled by buildRelationViews
+			continue
 		}
 		if key != "translation" {
 			common[key] = fmt.Sprint(val)
@@ -414,7 +400,6 @@ func sectionFieldValues(data map[string]any) (map[string]map[string]string, map[
 	return tr, common
 }
 
-// parseSectionFields reads the fields defined in the page settings.
 func parseSectionFields(c *gin.Context, menuID int64) (map[string]map[string]string, map[string]string) {
 	settings, err := models.GetPageSectionSettings(menuID)
 	if err != nil {
@@ -452,8 +437,6 @@ func handleSectionLoadError(c *gin.Context, where string, err error) {
 	c.String(http.StatusInternalServerError, "Something went wrong")
 }
 
-// ---------- Relation fields (setting type "relation": points at the sections of another page menu) ----------
-
 type sectionRelationChoice struct {
 	ID       int64
 	Title    string
@@ -463,11 +446,10 @@ type sectionRelationChoice struct {
 type sectionRelationView struct {
 	Label    string
 	Key      string
-	Multiple bool // selection_type "multiple": nothing to pick, the whole menu is linked
+	Multiple bool
 	Choices  []sectionRelationChoice
 }
 
-// buildRelationViews makes one view per "relation" setting; selected values come from section.data.relations.<key>.id.
 func buildRelationViews(settings []models.MenuSettingInput, data map[string]any) []sectionRelationView {
 	saved, _ := data["relations"].(map[string]any)
 
@@ -497,8 +479,6 @@ func buildRelationViews(settings []models.MenuSettingInput, data map[string]any)
 	return views
 }
 
-// relationChoices lists what a relation can pick: the items of a content category ("content:<category>")
-// or the sections of a page menu (menu slug).
 func relationChoices(relation string) []sectionRelationChoice {
 	choices := []sectionRelationChoice{}
 	add := func(id int64, data map[string]any) {
@@ -535,8 +515,6 @@ func relationChoices(relation string) []sectionRelationChoice {
 	return choices
 }
 
-// parseSectionRelations reads relations[<key>][id][] for every "relation" setting. Stored as
-// {"<key>": {"table": "menu"|"content", "id": [..]}} or, for "multiple", with "menu_id" / "category" instead of "id".
 func parseSectionRelations(c *gin.Context, menuID int64) map[string]any {
 	out := map[string]any{}
 

@@ -7,8 +7,8 @@ import (
 
 type SettingImage struct {
 	ID        int64  `json:"id"`
-	SettingID    int64  `json:"setting_id"`
-	Image     string `json:"image"` // path inside ./storage, e.g. setting_images/abc.jpg
+	SettingID int64  `json:"setting_id"`
+	Image     string `json:"image"`
 	Type      string `json:"type"`
 	Size      int64  `json:"size"`
 	Main      bool   `json:"main"`
@@ -41,7 +41,6 @@ func GetSettingImages(settingID int64) ([]SettingImage, error) {
 	return images, rows.Err()
 }
 
-// AddSettingImage inserts one uploaded file; main makes it the only main image of the settings.
 func AddSettingImage(settingID int64, path, mime string, size int64, main bool) (int64, error) {
 	tx, err := config.DB.Begin()
 	if err != nil {
@@ -109,7 +108,6 @@ func ReorderSettingImages(settingID int64, items []MenuSortItem) error {
 	return tx.Commit()
 }
 
-// DeleteSettingImages deletes the given images of the settings; it returns the deleted ids and their files.
 func DeleteSettingImages(settingID int64, ids []int64) ([]int64, []string, error) {
 	deleted := []int64{}
 	files := []string{}

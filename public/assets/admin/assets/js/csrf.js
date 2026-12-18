@@ -1,4 +1,3 @@
-// CSRF protection: every changing request must carry the token of the login (meta csrf-token).
 (function () {
     var meta = document.querySelector('meta[name="csrf-token"]');
     var token = meta ? meta.getAttribute('content') : '';
@@ -11,7 +10,6 @@
         return ['GET', 'HEAD', 'OPTIONS'].indexOf(String(method || 'GET').toUpperCase()) === -1;
     }
 
-    // fetch
     if (window.fetch) {
         var nativeFetch = window.fetch;
         window.fetch = function (input, init) {
@@ -27,7 +25,6 @@
         };
     }
 
-    // XMLHttpRequest (also used by jQuery)
     var open = XMLHttpRequest.prototype.open;
     var send = XMLHttpRequest.prototype.send;
     XMLHttpRequest.prototype.open = function (method, url) {
@@ -41,11 +38,10 @@
         return send.apply(this, arguments);
     };
 
-    // forms
     function addToken(form) {
         if (!form || (form.method || '').toLowerCase() !== 'post' || form.querySelector('input[name="_token"]')) return;
         var action = form.getAttribute('action');
-        if (action && !sameOrigin(action)) return; // never give the token to another site
+        if (action && !sameOrigin(action)) return;
         var input = document.createElement('input');
         input.type = 'hidden';
         input.name = '_token';

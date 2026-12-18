@@ -54,7 +54,6 @@ func renderErrorPage(c *gin.Context, status int, message string) {
 	}
 
 	if !strings.HasPrefix(c.Request.URL.Path, "/admin") {
-		// the site has no error template yet
 		c.String(status, "%d %s", status, statusText)
 		return
 	}

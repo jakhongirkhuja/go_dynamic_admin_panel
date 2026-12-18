@@ -13,7 +13,6 @@ func parseIP(s string) (netip.Addr, bool) {
 	return a.Unmap().WithZone(""), true
 }
 
-// SplitIPList turns "1.1.1.1, 2.2.2.2" into the list; the second value is the first entry that is not an IP address.
 func SplitIPList(list string) (ips []string, bad string) {
 	for _, part := range strings.Split(list, ",") {
 		part = strings.TrimSpace(part)
@@ -28,8 +27,6 @@ func SplitIPList(list string) (ips []string, bad string) {
 	return ips, ""
 }
 
-// AdminIPAllowed reports whether the client may open the admin panel. An empty list allows everybody.
-// 127.0.0.1 and ::1 are the same machine, so either one matches the other.
 func AdminIPAllowed(list, clientIP string) bool {
 	allowed, _ := SplitIPList(list)
 	if len(allowed) == 0 {

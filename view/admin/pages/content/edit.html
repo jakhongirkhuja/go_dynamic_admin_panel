@@ -28,7 +28,6 @@
             <section class="langs-edit">
                 <form action="{{ $f.Action }}" method="POST" enctype="multipart/form-data">
                     <div class="row">
-                        <!-- Переводимые поля: по вкладке на язык -->
                         <div class="col-12 mt-1">
                             <ul class="nav nav-tabs" role="tablist">
                                 {{ range $i, $l := $f.Langs }}
@@ -53,7 +52,6 @@
                             </div>
                         </div>
 
-                        <!-- Непереводимые поля -->
                         <div class="col-12">
                             <hr>
                             {{ range $f.Common }}
@@ -105,7 +103,6 @@
 </div>
 {{ end }}
 
-{{/* Одно динамическое поле формы */}}
 {{ define "content-edit-field" }}
 <div class="form-group">
     <label>{{ t .Label }}</label>

@@ -9,10 +9,8 @@ import (
 	"time"
 )
 
-// AdminSessionTTL is how long a login lives; it is extended while the user keeps working.
 const AdminSessionTTL = 2 * time.Hour
 
-// SessionUser is the user behind a valid session.
 type SessionUser struct {
 	User
 	RoleActive bool
@@ -24,7 +22,6 @@ func hashToken(token string) string {
 	return hex.EncodeToString(sum[:])
 }
 
-// LoginUser finds an account by username for signing in: the password hash and whether the role is active.
 func LoginUser(username string) (u SessionUser, hash string, err error) {
 	err = config.DB.QueryRow(`
 		SELECT u.id, u.name, u.username, u.status, COALESCE(u.role_id, 0), COALESCE(r.name, ''), u.password, COALESCE(r.status, FALSE)
@@ -34,7 +31,6 @@ func LoginUser(username string) (u SessionUser, hash string, err error) {
 	return
 }
 
-// CreateAdminSession stores a new login and returns the secret token for the cookie.
 func CreateAdminSession(userID int64, ip string) (string, error) {
 	raw := make([]byte, 32)
 	if _, err := rand.Read(raw); err != nil {
@@ -47,7 +43,6 @@ func CreateAdminSession(userID int64, ip string) (string, error) {
 	return token, err
 }
 
-// GetSessionUser returns the user of a live session. The session is extended when less than half is left.
 func GetSessionUser(token string) (SessionUser, error) {
 	var u SessionUser
 	h := hashToken(token)
@@ -67,12 +62,10 @@ func GetSessionUser(token string) (SessionUser, error) {
 	return u, nil
 }
 
-// DeleteAdminSession ends one login.
 func DeleteAdminSession(token string) {
 	config.DB.Exec(`DELETE FROM admin_sessions WHERE token_hash = $1`, hashToken(token))
 }
 
-// IsAdmin tells whether the user is an administrator: an active role named "admin" has every right everywhere.
 func (u SessionUser) IsAdmin() bool {
 	return u.Status && u.RoleActive && u.RoleName == "admin"
 }
