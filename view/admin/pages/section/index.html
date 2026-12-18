@@ -1,35 +1,39 @@
 {{ define "content" }}
 {{ $base := .Base }}
 {{ $can := .can }}
+{{ $subgroups := .subgroups }}
 <div class="app-content content">
     <div class="content-overlay"></div>
     <div class="header-navbar-shadow"></div>
     <div class="content-wrapper">
         <div class="content-header row">
-            <div class="content-header-left col-md-4 col-12 mb-2">
+            <div class="content-header-left col-md-7 col-12 mb-2">
                 <div class="row breadcrumbs-top">
                     <div class="col-12">
-                        <h2 class="content-header-title float-left mb-0">{{ SectionValue .menu.Data "title" }}</h2>
+                        <h2 class="content-header-title float-left mb-0">{{ SectionValue .menu.Data "title" }}{{ if .groupName }} | {{ .groupName }}{{ end }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
                                 <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
+                                {{ range .crumbs }}
+                                <li class="breadcrumb-item"><a href="{{ .URL }}">{{ .Title }}</a></li>
+                                {{ end }}
                             </ol>
                         </div>
                     </div>
                 </div>
             </div>
 
-            <div class="content-header-right text-md-right col-md-8 col-12 d-md-block">
+            <div class="content-header-right text-md-right col-md-5 col-12 d-md-block">
                 <div class="form-group breadcrum-right ">
                     {{ if $can.Create }}
-                    <a href="{{ $base }}/create" class="btn btn-primary pull-right waves-effect waves-light"
+                    <a href="{{ .createURL }}" class="btn btn-primary pull-right waves-effect waves-light"
                         type="button">
                         <i class="feather icon-plus icon-white"></i>
                         <span>{{ t "Добавить" }}</span>
                     </a>
                     {{ end }}
                     {{ if $can.Update }}
-                    <a href="{{ $base }}/settings"
+                    <a href="{{ .settingsURL }}"
                         class="btn btn-outline-primary pull-right waves-effect waves-light mr-2" type="button">
                         <i class="feather icon-settings  icon-white"></i>
                         <span>{{ t "Настройки" }}</span>
@@ -49,6 +53,7 @@
                     <thead>
                         <tr>
                             <th scope="col" class="p-1 text-center">ID</th>
+                            <th scope="col">{{ t "Список" }}</th>
                             <th scope="col">{{ t "Название" }}</th>
                             <th scope="col" class="action-col"></th>
                         </tr>
@@ -63,6 +68,18 @@
                                     <input class="form-control" value="{{ .SortOrder }}" name="sort_order">
                                 </form>
                                 {{ else }}{{ .SortOrder }}{{ end }}
+                            </td>
+                            <td>
+                                {{ $rowID := .ID }}
+                                {{ range $subgroups }}
+                                <a href="{{ $base }}/items/{{ $rowID }}/{{ .ID }}" class="btn btn-primary" data-toggle="tooltip"
+                                    data-placement="top" title="{{ t `Sub-category` }}">{{ .Name }}</a>
+                                {{ end }}
+                                {{ if $can.Update }}
+                                <a href="{{ $base }}/settings/{{ $rowID }}" class="btn btn-secondary" data-toggle="tooltip"
+                                    data-placement="top" title="{{ t `Create sub-category` }}"><i
+                                        class="feather icon-plus icon-white"></i></a>
+                                {{ end }}
                             </td>
                             <td>
                                 {{ $title := SectionValue .Data "title" }}
@@ -89,7 +106,7 @@
                         </tr>
                         {{ else }}
                         <tr>
-                            <td colspan="3" class="text-muted py-3">{{ t "No sections found." }}</td>
+                            <td colspan="4" class="text-muted py-3">{{ t "No sections found." }}</td>
                         </tr>
                         {{ end }}
                     </tbody>

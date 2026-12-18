@@ -41,6 +41,7 @@ type menuSettingsPage struct {
 	ActionURL     string
 	Context       string
 	SubsectionURL string
+	DeleteURL     string
 	RelationURL   string
 	CurrentID     int64
 	ParentID      int64

@@ -16,14 +16,18 @@ const (
 )
 
 func GetPageSectionSettings(menuID int64) ([]MenuSettingInput, error) {
+	return GetPageSectionGroupSettings(menuID, 0)
+}
+
+func GetPageSectionGroupSettings(menuID, groupID int64) ([]MenuSettingInput, error) {
 	rows, err := config.DB.Query(`
 		SELECT id, key, label, type, sort_order, COALESCE(options::text, ''), required, is_translatable,
 			COALESCE(CASE WHEN relation_table_name = 'content' THEN 'content:' || relation ELSE relation END, ''),
 			COALESCE(selection_type, '')
 		FROM page_section_settings
-		WHERE menu_id = $1
+		WHERE menu_id = $1 AND group_id IS NOT DISTINCT FROM NULLIF($2::bigint, 0)
 		ORDER BY sort_order ASC, id ASC
-	`, menuID)
+	`, menuID, groupID)
 	if err != nil {
 		return nil, err
 	}
@@ -46,6 +50,10 @@ func GetPageSectionSettings(menuID int64) ([]MenuSettingInput, error) {
 }
 
 func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
+	return SavePageSectionGroupSettings(menuID, 0, items)
+}
+
+func SavePageSectionGroupSettings(menuID, groupID int64, items []MenuSettingInput) error {
 	tx, err := config.DB.Begin()
 	if err != nil {
 		return err
@@ -77,9 +85,9 @@ func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
 				SET key=$1, label=$2, type=$3, sort_order=$4, options=$5::jsonb,
 					required=$6, is_translatable=$7,
 					relation=$10, relation_table_name=$11, selection_type=$12, updated_at=NOW()
-				WHERE id=$8 AND menu_id=$9
+				WHERE id=$8 AND menu_id=$9 AND group_id IS NOT DISTINCT FROM NULLIF($13::bigint, 0)
 			`, it.Key, it.Label, it.Type, it.SortOrder, opts, it.Required, it.IsTranslatable, it.ID, menuID,
-				relation, relationTable, selection); err != nil {
+				relation, relationTable, selection, groupID); err != nil {
 				return err
 			}
 			keep = append(keep, strconv.FormatInt(it.ID, 10))
@@ -89,42 +97,54 @@ func SavePageSectionSettings(menuID int64, items []MenuSettingInput) error {
 		var id int64
 		if err := tx.QueryRow(`
 			INSERT INTO page_section_settings
-				(menu_id, key, label, type, sort_order, options, required, is_translatable, relation, relation_table_name, selection_type)
-			VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11)
+				(menu_id, group_id, key, label, type, sort_order, options, required, is_translatable, relation, relation_table_name, selection_type)
+			VALUES ($1,NULLIF($12::bigint, 0),$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,$11)
 			RETURNING id
 		`, menuID, it.Key, it.Label, it.Type, it.SortOrder, opts, it.Required, it.IsTranslatable,
-			relation, relationTable, selection).Scan(&id); err != nil {
+			relation, relationTable, selection, groupID).Scan(&id); err != nil {
 			return err
 		}
 		keep = append(keep, strconv.FormatInt(id, 10))
 	}
 
 	if len(keep) == 0 {
-		if _, err := tx.Exec(`DELETE FROM page_section_settings WHERE menu_id = $1`, menuID); err != nil {
+		if _, err := tx.Exec(`DELETE FROM page_section_settings WHERE menu_id = $1 AND group_id IS NOT DISTINCT FROM NULLIF($2::bigint, 0)`, menuID, groupID); err != nil {
 			return err
 		}
-	} else if _, err := tx.Exec(`DELETE FROM page_section_settings WHERE menu_id = $1 AND id NOT IN (`+strings.Join(keep, ",")+`)`, menuID); err != nil {
+	} else if _, err := tx.Exec(`DELETE FROM page_section_settings WHERE menu_id = $1 AND group_id IS NOT DISTINCT FROM NULLIF($2::bigint, 0) AND id NOT IN (`+strings.Join(keep, ",")+`)`, menuID, groupID); err != nil {
 		return err
 	}
 
 	return tx.Commit()
 }
 
+var defaultSectionFields = []struct{ key, label, typ string }{
+	{"title", "Title", "text"},
+	{"description", "Description", "textarea"},
+	{"content", "Content", "textarea-editor"},
+}
+
+func DefaultSectionSettingInputs() []MenuSettingInput {
+	out := make([]MenuSettingInput, 0, len(defaultSectionFields))
+	for i, d := range defaultSectionFields {
+		out = append(out, MenuSettingInput{
+			Key: d.key, Label: d.label, Type: d.typ, SortOrder: int64(i + 1),
+			Required: d.key == "title", IsTranslatable: true,
+		})
+	}
+	return out
+}
+
 func createDefaultSectionSettingsTx(tx *sql.Tx, menuID int64) error {
 	var count int
-	if err := tx.QueryRow(`SELECT COUNT(*) FROM page_section_settings WHERE menu_id = $1`, menuID).Scan(&count); err != nil {
+	if err := tx.QueryRow(`SELECT COUNT(*) FROM page_section_settings WHERE menu_id = $1 AND group_id IS NULL`, menuID).Scan(&count); err != nil {
 		return err
 	}
 	if count > 0 {
 		return nil
 	}
 
-	defaults := []struct{ key, label, typ string }{
-		{"title", "Title", "text"},
-		{"description", "Description", "textarea"},
-		{"content", "Content", "textarea-editor"},
-	}
-	for i, d := range defaults {
+	for i, d := range defaultSectionFields {
 		_, err := tx.Exec(`
 			INSERT INTO page_section_settings (menu_id, key, label, type, required, is_translatable, sort_order, status, created_at, updated_at)
 			VALUES ($1, $2, $3, $4, $5, TRUE, $6, TRUE, NOW(), NOW())

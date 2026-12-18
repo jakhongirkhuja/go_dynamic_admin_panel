@@ -15,6 +15,7 @@ func Refresh() {
 		page_section_images,
 		page_section_settings,
 		page_sections,
+		page_section_groups,
 		admin_sessions,
 		form_images,
 		forms,

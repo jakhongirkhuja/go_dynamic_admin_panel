@@ -24,9 +24,39 @@ const (
 )
 
 type sectionContext struct {
-	Menu models.Menu
-	Slug string
-	Base string
+	Menu     models.Menu
+	Slug     string
+	Base     string
+	ParentID int64
+	GroupID  int64
+	Parent   models.PageSection
+	Group    models.PageSectionGroup
+}
+
+func sectionURL(base, action string, parentID, groupID int64) string {
+	if parentID == 0 {
+		return base + "/" + action
+	}
+	return fmt.Sprintf("%s/%s/%d/%d", base, action, parentID, groupID)
+}
+
+func sectionListURL(base string, parentID, groupID int64) string {
+	return sectionURL(base, "items", parentID, groupID)
+}
+
+func (ctx sectionContext) ListURL() string {
+	return sectionListURL(ctx.Base, ctx.ParentID, ctx.GroupID)
+}
+
+func (ctx sectionContext) LevelGroupID() int64 {
+	if ctx.ParentID == 0 {
+		return 0
+	}
+	return ctx.Parent.GroupID
+}
+
+func sectionNotFound(c *gin.Context) {
+	c.String(http.StatusNotFound, "Section not found")
 }
 
 func loadSectionContext(c *gin.Context) (sectionContext, bool) {
@@ -48,11 +78,68 @@ func loadSectionContext(c *gin.Context) (sectionContext, bool) {
 	}
 
 	slug := c.Param("slug")
-	return sectionContext{
+	ctx := sectionContext{
 		Menu: menu,
 		Slug: slug,
 		Base: fmt.Sprintf("/admin/pages/%s/section/%d", slug, id),
-	}, true
+	}
+
+	if raw := c.Param("parent_id"); raw != "" {
+		parentID, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || parentID <= 0 {
+			sectionNotFound(c)
+			return sectionContext{}, false
+		}
+		parent, err := models.GetPageSectionByID(parentID)
+		if err != nil || parent.MenuID != menu.ID {
+			sectionNotFound(c)
+			return sectionContext{}, false
+		}
+		ctx.ParentID, ctx.Parent = parentID, parent
+	}
+
+	if raw := c.Param("group_id"); raw != "" {
+		groupID, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || groupID <= 0 {
+			sectionNotFound(c)
+			return sectionContext{}, false
+		}
+		group, err := models.GetPageSectionGroup(groupID)
+		if err != nil || group.MenuID != menu.ID || (ctx.ParentID > 0 && group.ParentGroupID != ctx.Parent.GroupID) {
+			sectionNotFound(c)
+			return sectionContext{}, false
+		}
+		ctx.GroupID, ctx.Group = groupID, group
+	}
+	return ctx, true
+}
+
+func sectionTitle(s models.PageSection) string {
+	title := strings.TrimSpace(fmt.Sprint(helpers.SectionValue(s.Data, "title")))
+	if title == "" || title == "<nil>" {
+		return fmt.Sprintf("#%d", s.ID)
+	}
+	return title
+}
+
+type sectionCrumb struct {
+	Title string
+	URL   string
+}
+
+func buildSectionCrumbs(ctx sectionContext) []sectionCrumb {
+	if ctx.ParentID == 0 {
+		return nil
+	}
+	crumbs := []sectionCrumb{{Title: fmt.Sprint(helpers.SectionValue(ctx.Menu.Data, "title")), URL: ctx.Base + "/items"}}
+	ancestors, err := models.PageSectionAncestors(ctx.ParentID)
+	if err != nil {
+		log.Printf("buildSectionCrumbs error: %v", err)
+	}
+	for _, a := range append(ancestors, ctx.Parent) {
+		crumbs = append(crumbs, sectionCrumb{Title: sectionTitle(a), URL: sectionListURL(ctx.Base, a.ParentID, a.GroupID)})
+	}
+	return crumbs
 }
 
 func parseSectionID(c *gin.Context) (int64, bool) {
@@ -70,18 +157,43 @@ func IndexSections(c *gin.Context) {
 		return
 	}
 
-	sections, err := models.GetPageSections(ctx.Menu.ID)
+	var sections []models.PageSection
+	var err error
+	if ctx.ParentID == 0 {
+		sections, err = models.GetPageSections(ctx.Menu.ID)
+	} else {
+		if ctx.GroupID == 0 {
+			sectionNotFound(c)
+			return
+		}
+		sections, err = models.GetChildPageSections(ctx.ParentID, ctx.GroupID)
+	}
 	if err != nil {
 		log.Printf("IndexSections error: %v", err)
 	}
 
+	subgroups, err := models.GetPageSectionGroups(ctx.Menu.ID, ctx.GroupID)
+	if err != nil {
+		log.Printf("IndexSections groups error: %v", err)
+	}
+
+	settingsURL := ctx.Base + "/settings"
+	if ctx.ParentID > 0 {
+		settingsURL = fmt.Sprintf("%s/settings/%d/%d", ctx.Base, ctx.ParentID, ctx.GroupID)
+	}
+
 	controller.RenderPage(c, sectionIndexPage, gin.H{
-		"title":      "Sections",
-		"Heading":    "Sections",
-		"globaltype": "section",
-		"menu":       ctx.Menu,
-		"Base":       ctx.Base,
-		"sections":   sections,
+		"title":       "Sections",
+		"Heading":     "Sections",
+		"globaltype":  "section",
+		"menu":        ctx.Menu,
+		"Base":        ctx.Base,
+		"sections":    sections,
+		"subgroups":   subgroups,
+		"groupName":   ctx.Group.Name,
+		"crumbs":      buildSectionCrumbs(ctx),
+		"createURL":   sectionURL(ctx.Base, "create", ctx.ParentID, ctx.GroupID),
+		"settingsURL": settingsURL,
 	})
 }
 
@@ -91,7 +203,12 @@ func ShowCreateSectionForm(c *gin.Context) {
 		return
 	}
 
-	section := models.PageSection{MenuID: ctx.Menu.ID, Status: true, PublishAt: time.Now()}
+	if ctx.ParentID > 0 && ctx.GroupID == 0 {
+		sectionNotFound(c)
+		return
+	}
+
+	section := models.PageSection{MenuID: ctx.Menu.ID, ParentID: ctx.ParentID, GroupID: ctx.GroupID, Status: true, PublishAt: time.Now()}
 	renderSectionForm(c, http.StatusOK, sectionCreatePage, ctx, section, nil, nil, "")
 }
 
@@ -101,11 +218,17 @@ func CreateSection(c *gin.Context) {
 		return
 	}
 
+	if ctx.ParentID > 0 && ctx.GroupID == 0 {
+		sectionNotFound(c)
+		return
+	}
+
 	section := bindSection(c, ctx.Menu.ID, 0)
-	tr, common := parseSectionFields(c, ctx.Menu.ID)
+	section.ParentID, section.GroupID = ctx.ParentID, ctx.GroupID
+	tr, common := parseSectionFields(c, ctx.Menu.ID, ctx.GroupID)
 
 	data := menuData(tr, common)
-	data["relations"] = parseSectionRelations(c, ctx.Menu.ID)
+	data["relations"] = parseSectionRelations(c, ctx.Menu.ID, ctx.GroupID)
 
 	id, err := models.CreatePageSection(&section, data)
 	if err != nil {
@@ -115,7 +238,7 @@ func CreateSection(c *gin.Context) {
 	}
 
 	SectionImageStore.SaveFormImages(c, id)
-	c.Redirect(http.StatusFound, ctx.Base+"/items")
+	c.Redirect(http.StatusFound, ctx.ListURL())
 }
 
 func ShowEditSectionForm(c *gin.Context) {
@@ -148,11 +271,18 @@ func UpdateSection(c *gin.Context) {
 		return
 	}
 
+	existing, err := models.GetPageSectionByID(id)
+	if err != nil {
+		handleSectionLoadError(c, "UpdateSection", err)
+		return
+	}
+
 	section := bindSection(c, ctx.Menu.ID, id)
-	tr, common := parseSectionFields(c, ctx.Menu.ID)
+	section.ParentID, section.GroupID = existing.ParentID, existing.GroupID
+	tr, common := parseSectionFields(c, ctx.Menu.ID, existing.GroupID)
 
 	data := menuData(tr, common)
-	data["relations"] = parseSectionRelations(c, ctx.Menu.ID)
+	data["relations"] = parseSectionRelations(c, ctx.Menu.ID, existing.GroupID)
 
 	if err := models.UpdatePageSection(&section, data); err != nil {
 		msg := "Failed to update section"
@@ -169,7 +299,7 @@ func UpdateSection(c *gin.Context) {
 	if mainID, _ := strconv.ParseInt(c.PostForm("main_image_input"), 10, 64); mainID > 0 {
 		_ = models.SetMainPageSectionImage(id, mainID)
 	}
-	c.Redirect(http.StatusFound, ctx.Base+"/items")
+	c.Redirect(http.StatusFound, sectionListURL(ctx.Base, existing.ParentID, existing.GroupID))
 }
 
 func DeleteSection(c *gin.Context) {
@@ -182,13 +312,19 @@ func DeleteSection(c *gin.Context) {
 		return
 	}
 
+	existing, err := models.GetPageSectionByID(id)
+	if err != nil {
+		handleSectionLoadError(c, "DeleteSection", err)
+		return
+	}
+
 	files, err := models.DeletePageSection(id)
 	if err != nil {
 		handleSectionLoadError(c, "DeleteSection", err)
 		return
 	}
 	removeStoredFiles(files)
-	c.Redirect(http.StatusFound, ctx.Base+"/items")
+	c.Redirect(http.StatusFound, sectionListURL(ctx.Base, existing.ParentID, existing.GroupID))
 }
 
 func UpdateSectionStatus(c *gin.Context) {
@@ -291,12 +427,139 @@ func UpdateSectionSettings(c *gin.Context) {
 	c.Redirect(http.StatusFound, ctx.Base+"/settings")
 }
 
+func SectionGroupSettings(c *gin.Context) {
+	ctx, ok := loadSectionContext(c)
+	if !ok {
+		return
+	}
+	if ctx.ParentID == 0 {
+		sectionNotFound(c)
+		return
+	}
+
+	rows := models.DefaultSectionSettingInputs()
+	if ctx.GroupID > 0 {
+		var err error
+		rows, err = models.GetPageSectionGroupSettings(ctx.Menu.ID, ctx.GroupID)
+		if err != nil {
+			log.Printf("SectionGroupSettings error: %v", err)
+			renderSectionSettings(c, http.StatusInternalServerError, ctx, nil, ctx.Group.Name, "Failed to load settings")
+			return
+		}
+	}
+	renderSectionSettings(c, http.StatusOK, ctx, rows, ctx.Group.Name, "")
+}
+
+func UpdateSectionGroupSettings(c *gin.Context) {
+	ctx, ok := loadSectionContext(c)
+	if !ok {
+		return
+	}
+	if ctx.ParentID == 0 {
+		sectionNotFound(c)
+		return
+	}
+	if err := c.Request.ParseForm(); err != nil {
+		c.String(http.StatusBadRequest, "Invalid form")
+		return
+	}
+
+	name := strings.TrimSpace(c.PostForm("category"))
+	items := parseSettingsForm(c)
+
+	if name == "" {
+		renderSectionSettings(c, http.StatusBadRequest, ctx, items, name, "Category name is required")
+		return
+	}
+	seen := map[string]bool{}
+	for _, it := range items {
+		if seen[it.Key] {
+			renderSectionSettings(c, http.StatusBadRequest, ctx, items, name, "Duplicate key name found: "+it.Key)
+			return
+		}
+		seen[it.Key] = true
+	}
+
+	groupID, created := ctx.GroupID, false
+	var err error
+	if groupID == 0 {
+		groupID, err = models.CreatePageSectionGroup(ctx.Menu.ID, ctx.Parent.GroupID, name)
+		created = err == nil
+	} else if name != ctx.Group.Name {
+		err = models.RenamePageSectionGroup(groupID, name)
+	}
+	if errors.Is(err, models.ErrGroupNameTaken) {
+		renderSectionSettings(c, http.StatusBadRequest, ctx, items, name, "A category with this name already exists")
+		return
+	}
+	if err == nil {
+		err = models.SavePageSectionGroupSettings(ctx.Menu.ID, groupID, items)
+	}
+	if err != nil {
+		log.Printf("UpdateSectionGroupSettings error: %v", err)
+		if created {
+			_, _ = models.DeletePageSectionGroup(groupID)
+		}
+		renderSectionSettings(c, http.StatusInternalServerError, ctx, items, name, "Failed to save settings")
+		return
+	}
+	c.Redirect(http.StatusFound, fmt.Sprintf("%s/settings/%d/%d", ctx.Base, ctx.ParentID, groupID))
+}
+
+func DeleteSectionGroup(c *gin.Context) {
+	ctx, ok := loadSectionContext(c)
+	if !ok {
+		return
+	}
+	if ctx.GroupID == 0 || ctx.ParentID == 0 {
+		sectionNotFound(c)
+		return
+	}
+
+	files, err := models.DeletePageSectionGroup(ctx.GroupID)
+	if err != nil {
+		handleSectionLoadError(c, "DeleteSectionGroup", err)
+		return
+	}
+	removeStoredFiles(files)
+	c.Redirect(http.StatusFound, sectionListURL(ctx.Base, ctx.Parent.ParentID, ctx.Parent.GroupID))
+}
+
+func renderSectionSettings(c *gin.Context, status int, ctx sectionContext, rows []models.MenuSettingInput, name, errMsg string) {
+	data := gin.H{
+		"title":      "Section Settings",
+		"Heading":    "Section Settings",
+		"globaltype": "section",
+		"settings":   buildSectionSettingsPage(ctx, rows),
+	}
+	page := data["settings"].(menuSettingsPage)
+	page.Category = name
+	data["settings"] = page
+	if errMsg != "" {
+		data["Error"] = errMsg
+	}
+	controller.RenderPageWithStatus(c, status, sectionSettingsPage, data)
+}
+
 func buildSectionSettingsPage(ctx sectionContext, rows []models.MenuSettingInput) menuSettingsPage {
 	page := buildMenuSettingsPage(rows)
 	page.Title = "Section Settings"
 	page.Description = "Fields shown in the section create and edit forms."
 	page.BackURL = ctx.Base + "/items"
 	page.ActionURL = ctx.Base + "/settings"
+
+	if ctx.ParentID > 0 {
+		page.ParentID = ctx.ParentID
+		page.Category = ctx.Group.Name
+		page.BackURL = sectionListURL(ctx.Base, ctx.Parent.ParentID, ctx.Parent.GroupID)
+		page.ActionURL = fmt.Sprintf("%s/settings/%d", ctx.Base, ctx.ParentID)
+		if ctx.GroupID > 0 {
+			page.BackURL = ctx.ListURL()
+			page.ActionURL = fmt.Sprintf("%s/settings/%d/%d", ctx.Base, ctx.ParentID, ctx.GroupID)
+			page.SubsectionURL = sectionURL(ctx.Base, "create", ctx.ParentID, ctx.GroupID)
+			page.DeleteURL = fmt.Sprintf("%s/settings/%d/%d/delete", ctx.Base, ctx.ParentID, ctx.GroupID)
+		}
+	}
 
 	menus := relationMenuOptions(ctx.Menu.ID)
 	for i := range page.Fields {
@@ -323,7 +586,7 @@ func renderSectionForm(c *gin.Context, status int, page string, ctx sectionConte
 	section models.PageSection, tr map[string]map[string]string, common map[string]string, errMsg string) {
 	isEdit := section.ID > 0
 
-	action := ctx.Base + "/store"
+	action := sectionURL(ctx.Base, "store", section.ParentID, section.GroupID)
 	if isEdit {
 		action = fmt.Sprintf("%s/item/%d/update", ctx.Base, section.ID)
 	}
@@ -332,14 +595,14 @@ func renderSectionForm(c *gin.Context, status int, page string, ctx sectionConte
 	if err != nil {
 		log.Printf("renderSectionForm langs error: %v", err)
 	}
-	settings, err := models.GetPageSectionSettings(ctx.Menu.ID)
+	settings, err := models.GetPageSectionGroupSettings(ctx.Menu.ID, section.GroupID)
 	if err != nil {
 		log.Printf("renderSectionForm settings error: %v", err)
 	}
 
 	form := sectionFormView{
 		Action:    action,
-		BackURL:   ctx.Base + "/items",
+		BackURL:   sectionListURL(ctx.Base, section.ParentID, section.GroupID),
 		IsEdit:    isEdit,
 		Slug:      section.Slug,
 		PublishAt: section.PublishAt.Format("2006-01-02"),
@@ -400,8 +663,8 @@ func sectionFieldValues(data map[string]any) (map[string]map[string]string, map[
 	return tr, common
 }
 
-func parseSectionFields(c *gin.Context, menuID int64) (map[string]map[string]string, map[string]string) {
-	settings, err := models.GetPageSectionSettings(menuID)
+func parseSectionFields(c *gin.Context, menuID, groupID int64) (map[string]map[string]string, map[string]string) {
+	settings, err := models.GetPageSectionGroupSettings(menuID, groupID)
 	if err != nil {
 		log.Printf("parseSectionFields settings error: %v", err)
 	}
@@ -515,10 +778,10 @@ func relationChoices(relation string) []sectionRelationChoice {
 	return choices
 }
 
-func parseSectionRelations(c *gin.Context, menuID int64) map[string]any {
+func parseSectionRelations(c *gin.Context, menuID, groupID int64) map[string]any {
 	out := map[string]any{}
 
-	settings, err := models.GetPageSectionSettings(menuID)
+	settings, err := models.GetPageSectionGroupSettings(menuID, groupID)
 	if err != nil {
 		log.Printf("parseSectionRelations error: %v", err)
 	}

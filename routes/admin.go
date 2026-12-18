@@ -149,6 +149,15 @@ func registerAdminRoutes(r *gin.Engine) {
 			sections.GET("/settings", middleware.SectionAccess(models.ActionUpdate), controller.SectionSettings)
 			sections.POST("/settings", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionSettings)
 
+			sections.GET("/items/:parent_id/:group_id", middleware.SectionAccess(models.ActionRead), controller.IndexSections)
+			sections.GET("/create/:parent_id/:group_id", middleware.SectionAccess(models.ActionCreate), controller.ShowCreateSectionForm)
+			sections.POST("/store/:parent_id/:group_id", middleware.SectionAccess(models.ActionCreate), controller.CreateSection)
+			sections.GET("/settings/:parent_id", middleware.SectionAccess(models.ActionUpdate), controller.SectionGroupSettings)
+			sections.POST("/settings/:parent_id", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionGroupSettings)
+			sections.GET("/settings/:parent_id/:group_id", middleware.SectionAccess(models.ActionUpdate), controller.SectionGroupSettings)
+			sections.POST("/settings/:parent_id/:group_id", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionGroupSettings)
+			sections.POST("/settings/:parent_id/:group_id/delete", middleware.SectionAccess(models.ActionDelete), controller.DeleteSectionGroup)
+
 			sections.GET("/item/:section_id/edit", middleware.SectionAccess(models.ActionUpdate), controller.ShowEditSectionForm)
 			sections.POST("/item/:section_id/update", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSection)
 			sections.POST("/item/:section_id/delete", middleware.SectionAccess(models.ActionDelete), controller.DeleteSection)

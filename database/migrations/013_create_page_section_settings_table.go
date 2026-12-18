@@ -10,6 +10,7 @@ func createPageSectionSettingsTable() {
 	CREATE TABLE IF NOT EXISTS page_section_settings (
 		id BIGSERIAL PRIMARY KEY,
 		menu_id BIGINT NOT NULL REFERENCES menus (id) ON DELETE CASCADE,
+		group_id BIGINT NULL REFERENCES page_section_groups (id) ON DELETE CASCADE,
 		key VARCHAR(255) NOT NULL,
 		label VARCHAR(255) NOT NULL,
 		type VARCHAR(255) NOT NULL,
@@ -26,7 +27,7 @@ func createPageSectionSettingsTable() {
 	);
 
 	CREATE INDEX IF NOT EXISTS idx_page_section_settings_menu_sort
-		ON page_section_settings (menu_id, status, sort_order);`
+		ON page_section_settings (menu_id, group_id, status, sort_order);`
 
 	if _, err := config.DB.Exec(query); err != nil {
 		log.Fatalf("Migration failed (page_section_settings): %v", err)

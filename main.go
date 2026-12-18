@@ -24,7 +24,7 @@ func main() {
 		migrations.Refresh()
 	}
 
-	migrations.Run()
+	// migrations.Run()
 
 	if os.Getenv("DB_SEED") == "true" {
 		log.Println("DB_SEED=true: запуск сидеров")

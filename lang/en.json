@@ -823,5 +823,11 @@
     "Этот логин уже занят.": "Username is already in use.",
     "Язык по умолчанию": "Default language",
     "Язык по умолчанию должен быть строкой.": "Default language must be a string.",
-    "Языки": "Languages"
+    "Языки": "Languages",
+    "Sub-category": "Sub-category",
+    "Create sub-category": "Create sub-category",
+    "Delete category": "Delete category",
+    "This deletes the category with all its items and files for every record. Continue?": "This deletes the category with all its items and files for every record. Continue?",
+    "Category name is required": "Category name is required",
+    "A category with this name already exists": "A category with this name already exists"
 }

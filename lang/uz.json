@@ -823,5 +823,11 @@
     "Этот логин уже занят.": "Foydalanuvchi nomi allaqachon ishlatilgan.",
     "Язык по умолчанию": "Standart til",
     "Язык по умолчанию должен быть строкой.": "Standart til matn bo‘lishi kerak.",
-    "Языки": "Tillar"
+    "Языки": "Tillar",
+    "Sub-category": "Kichik kategoriya",
+    "Create sub-category": "Kichik kategoriya yaratish",
+    "Delete category": "Kategoriyani o‘chirish",
+    "This deletes the category with all its items and files for every record. Continue?": "Kategoriya barcha yozuvlardagi elementlari va fayllari bilan o‘chiriladi. Davom etasizmi?",
+    "Category name is required": "Kategoriya nomini kiriting",
+    "A category with this name already exists": "Bunday nomli kategoriya allaqachon mavjud"
 }
