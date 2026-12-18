@@ -10,7 +10,7 @@
     <meta name="description" content="{{ .meta_description }}">
     <meta name="keywords" content="{{ .meta_keywords }}">
     <meta name="author" content="ProEnd">
-    <title>{{ .title }}</title>
+    <title>{{ t .title }}</title>
 
     <meta property="og:type" content="website">
     <meta property="og:url" content="{{ .current_url }}">
@@ -22,6 +22,7 @@
     <meta property="og:site_name" content="Vatandoshlar">
 
     <meta name="csrf-token" content="{{ .csrf_token }}">
+    <script src="/public/assets/admin/assets/js/csrf.js"></script>
     <link rel="apple-touch-icon" href="/public/assets/admin/app-assets/images/ico/apple-icon-120.png">
     <link rel="icon" type="image/x-icon" href="/public/favicon.ico">
     <link rel="shortcut icon" type="image/x-icon" href="/public/assets/admin/app-assets/images/ico/proend-icon.png">

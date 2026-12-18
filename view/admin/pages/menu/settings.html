@@ -6,29 +6,29 @@
     <div class="content-wrapper menu-settings">
         <div class="content-header">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
-                <li class="breadcrumb-item"><a href="{{ $s.BackURL }}">{{ $s.Title }}</a></li>
-                <li class="breadcrumb-item active" aria-current="page">{{ $s.Title }}</li>
+                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
+                <li class="breadcrumb-item"><a href="{{ $s.BackURL }}">{{ t $s.Title }}</a></li>
+                <li class="breadcrumb-item active" aria-current="page">{{ t $s.Title }}</li>
             </ol>
             <div class="menu-settings-heading">
                 <div>
-                    <h1>{{ $s.Title }}</h1>
-                    <p>{{ $s.Description }}</p>
+                    <h1>{{ t $s.Title }}</h1>
+                    <p>{{ t $s.Description }}</p>
                 </div>
                 <button type="button" class="btn btn-outline-primary" data-add-field>
-                    <i class="feather icon-plus" aria-hidden="true"></i> Add field
+                    <i class="feather icon-plus" aria-hidden="true"></i> {{ t "Add field" }}
                 </button>
             </div>
         </div>
 
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
 
             {{ if and (eq $s.Context "section") $s.SubsectionURL }}
             <div class="menu-settings-subsection">
-                <a href="{{ $s.SubsectionURL }}" class="btn btn-outline-primary">Создать Под секции</a>
+                <a href="{{ $s.SubsectionURL }}" class="btn btn-outline-primary">{{ t "Создать Под секции" }}</a>
             </div>
             {{ end }}
 
@@ -40,15 +40,15 @@
 
                 {{ if and (eq $s.Context "section") $s.ParentID }}
                 <div class="menu-settings-category">
-                    <label for="settings-category">Категория</label>
+                    <label for="settings-category">{{ t "Категория" }}</label>
                     <input type="text" id="settings-category" name="category" class="form-control" required
                         value="{{ $s.Category }}">
                 </div>
                 {{ end }}
 
                 <div class="menu-settings-list-heading">
-                    <h2>Menu fields <span id="field-count">{{ len $s.Fields }}</span></h2>
-                    <span>Fields appear in sort order.</span>
+                    <h2>{{ t "Menu fields" }} <span id="field-count">{{ len $s.Fields }}</span></h2>
+                    <span>{{ t "Fields appear in sort order." }}</span>
                 </div>
 
                 <div id="fields-wrapper">
@@ -58,31 +58,31 @@
                 </div>
 
                 <div class="menu-settings-empty" id="fields-empty" {{ if gt (len $s.Fields) 0 }}hidden{{ end }}>
-                    <h2>No menu fields</h2>
-                    <p>Add a field to configure your menu form.</p>
-                    <button type="button" class="btn btn-outline-primary" data-add-field>Add field</button>
+                    <h2>{{ t "No menu fields" }}</h2>
+                    <p>{{ t "Add a field to configure your menu form." }}</p>
+                    <button type="button" class="btn btn-outline-primary" data-add-field>{{ t "Add field" }}</button>
                 </div>
 
                 <div class="menu-settings-notice" id="field-removal" hidden role="status">
                     <span>
                         {{ if eq $s.Context "section" }}
-                        Field removed.
+                        {{ t "Field removed." }}
                         {{ else }}
-                        Field removed. Save settings to apply this change.
+                        {{ t "Field removed. Save settings to apply this change." }}
                         {{ end }}
                     </span>
                     {{ if ne $s.Context "section" }}
-                    <button type="button" class="btn btn-link" id="undo-remove">Undo</button>
+                    <button type="button" class="btn btn-link" id="undo-remove">{{ t "Undo" }}</button>
                     {{ end }}
                 </div>
 
                 <div class="menu-settings-actions">
-                    <a href="{{ $s.BackURL }}" class="btn btn-outline-secondary">Назад</a>
+                    <a href="{{ $s.BackURL }}" class="btn btn-outline-secondary">{{ t "Назад" }}</a>
                     <div>
-                        <span class="menu-settings-save-hint">Changes apply when you save.</span>
+                        <span class="menu-settings-save-hint">{{ t "Changes apply when you save." }}</span>
                         <button type="submit" class="btn btn-primary" id="save-settings" {{ if eq (len $s.Fields) 0
                             }}disabled{{ end }}>
-                            Сохранить настройки
+                            {{ t "Сохранить настройки" }}
                         </button>
                     </div>
                 </div>

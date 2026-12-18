@@ -7,10 +7,10 @@
             <div class="content-header-left col-md-9 col-12 mb-2">
                 <div class="row breadcrumbs-top">
                     <div class="col-12">
-                        <h2 class="content-header-title float-left mb-0">Языки</h2>
+                        <h2 class="content-header-title float-left mb-0">{{ t "Языки" }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
                             </ol>
                         </div>
                     </div>
@@ -20,14 +20,14 @@
                 <div class="form-group breadcrum-right">
                     <a href="/admin/langs/new" class="btn btn-primary pull-right waves-effect waves-light">
                         <i class="icon-plus-sign icon-white"></i>
-                        <span>Добавить</span>
+                        <span>{{ t "Добавить" }}</span>
                     </a>
                 </div>
             </div>
         </div>
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
             <div class="row" id="table-hover-animation">
                 <div class="col-12">
@@ -39,9 +39,9 @@
                                     <table class="table table-hover-animation mb-0">
                                         <thead>
                                             <tr>
-                                                <th scope="col">Order</th>
-                                                <th scope="col">Code</th>
-                                                <th scope="col">Name</th>
+                                                <th scope="col">{{ t "Order" }}</th>
+                                                <th scope="col">{{ t "Code" }}</th>
+                                                <th scope="col">{{ t "Name" }}</th>
                                                 <th scope="col" class="action-col"></th>
                                                 <th scope="col" class="action-col"></th>
                                             </tr>
@@ -71,7 +71,7 @@
                                             </tr>
                                             {{ else }}
                                             <tr>
-                                                <td colspan="5">No languages found.</td>
+                                                <td colspan="5">{{ t "No languages found." }}</td>
                                             </tr>
                                             {{ end }}
                                         </tbody>

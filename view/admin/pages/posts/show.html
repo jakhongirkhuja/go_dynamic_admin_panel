@@ -3,9 +3,9 @@
 <p>{{ .post.Body }}</p>
 
 <hr>
-<a href="/admin/posts">Back to List</a> |
-<a href="/admin/posts/{{ .post.ID }}/edit">Edit</a>
+<a href="/admin/posts">{{ t "Back to List" }}</a> |
+<a href="/admin/posts/{{ .post.ID }}/edit">{{ t "Edit" }}</a>
 <form action="/admin/posts/{{ .post.ID }}/delete" method="POST" style="display:inline; margin-left: 8px;">
-    <button type="submit" onclick="return confirm('Delete this post?')">Delete</button>
+    <button type="submit" onclick="return confirm('Delete this post?')">{{ t "Delete" }}</button>
 </form>
 {{ end }}

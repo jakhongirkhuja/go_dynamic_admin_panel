@@ -14,14 +14,15 @@
                         <li class="nav-item mobile-menu d-xl-none mr-auto"><a
                                 class="nav-link nav-menu-main menu-toggle hidden-xs" href="#"><i
                                     class="ficon feather icon-menu"></i></a></li>
+                        {{ if .isAdmin }}
                         <li class="nav-item mr-auto"><a
                                 class="nav-link nav-menu-main update_header_menu d-flex align-items-center gap-custom-1"
-                                href="{{ .routes.admin_settings }}"><i class="ficon feather icon-settings"></i> {{
-                                .labels.site_settings }}</a></li>
+                                href="/admin/settings"><i class="ficon feather icon-settings"></i> {{ t "Site settings" }}</a></li>
+                        {{ end }}
                         <li class="nav-item mr-auto"><a
                                 class="nav-link nav-menu-main update_header_menu d-flex align-items-center gap-custom-1"
-                                target="_blank" href="{{ .routes.home }}"><i
-                                    class="ficon feather icon-external-link"></i> {{ .labels.go_to_site }} </a></li>
+                                target="_blank" href="/"><i
+                                    class="ficon feather icon-external-link"></i> {{ t "Go to site" }} </a></li>
                     </ul>
                 </div>
                 <ul class="nav navbar-nav float-right admin-navbar-account">
@@ -36,17 +37,18 @@
                             {{ if .user }}
                             <div class="user-nav d-sm-flex d-none">
                                 <span class="user-name text-bold-600">{{ .user.Name }}</span>
-                                <span class="user-status">{{ if .user.Active }}{{ .labels.active }}{{ else }}{{
-                                    .labels.inactive }}{{ end }}</span>
+                                <span class="user-status">{{ if .user.Active }}{{ t "Active" }}{{ else }}{{ t "Inactive" }}{{ end }}</span>
                             </div>
                             {{ end }}
                             <span><img class="round"
                                     src="/public/assets/admin/app-assets/images/portrait/small/icon.png"
-                                    alt="{{ .labels.avatar }}" height="40" width="40"></span>
+                                    alt="{{ t `avatar` }}" height="40" width="40"></span>
                         </a>
                         <div class="dropdown-menu dropdown-menu-right">
-                            <a class="dropdown-item" href="{{ .routes.logout }}"><i class="feather icon-power "></i>
-                                {{ .labels.logout }}</a>
+                            <form method="post" action="/admin/logout" class="m-0">
+                                <button type="submit" class="dropdown-item"><i class="feather icon-power "></i>
+                                    {{ t "Logout" }}</button>
+                            </form>
                         </div>
                     </li>
                 </ul>

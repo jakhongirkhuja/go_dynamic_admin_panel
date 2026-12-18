@@ -1,0 +1,179 @@
+{{ define "content" }}
+{{ $s := .Setting }}
+<div class="app-content content">
+    <div class="content-overlay"></div>
+    <div class="header-navbar-shadow"></div>
+    <div class="content-wrapper">
+        <div class="content-header row">
+            <div class="content-header-left col-md-9 col-12 mb-2">
+                <div class="row breadcrumbs-top">
+                    <div class="col-12">
+                        <h2 class="content-header-title float-left mb-0">{{ t "Настройки" }}</h2>
+                        <div class="breadcrumb-wrapper col-12">
+                            <ol class="breadcrumb">
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-body">
+            {{ if .Error }}
+            <div class="alert alert-danger">{{ t .Error }}</div>
+            {{ end }}
+
+            <section class="langs-edit">
+                <form action="/admin/settings" method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-12 mt-3">
+                            <ul class="nav nav-tabs mb-2" role="tablist">
+                                {{ range $i, $l := .Langs }}
+                                <li class="nav-item fx align-items-center">
+                                    <a class="nav-link {{ if eq $i 0 }}active{{ end }}" data-toggle="tab"
+                                        href="#lang{{ $l.Code }}">
+                                        {{ if $l.Flag }}<img src="{{ $l.Flag }}" class="size_small" alt="{{ t `flag` }}">{{ end }}
+                                        {{ $l.Name }}
+                                    </a>
+                                </li>
+                                {{ end }}
+                            </ul>
+
+                            <div class="tab-content">
+                                {{ range $i, $l := .Langs }}
+                                <div class="tab-pane {{ if eq $i 0 }}active{{ end }}" id="lang{{ $l.Code }}">
+                                    <div class="col-12 mb-1">
+                                        <label>{{ printf (t "Заголовок сайта (%s)") $l.Code }}</label>
+                                        <input type="text" class="form-control" name="title[{{ $l.Code }}]" value="{{ $l.Title }}">
+                                    </div>
+                                    <div class="col-12 mb-1">
+                                        <label>{{ printf (t "Описание (%s)") $l.Code }}</label>
+                                        <textarea class="form-control" rows="3" name="meta_description[{{ $l.Code }}]">{{ $l.MetaDescription }}</textarea>
+                                    </div>
+                                    <div class="col-12 mb-1">
+                                        <label>{{ printf (t "Meta keywords (%s)") $l.Code }}</label>
+                                        <input type="text" class="form-control" name="meta_keywords[{{ $l.Code }}]" value="{{ $l.MetaKeywords }}">
+                                    </div>
+                                    <div class="col-12 mb-1">
+                                        <label>{{ printf (t "Неделя (короткий) (%s)") $l.Code }}</label>
+                                        <input type="text" class="form-control" name="week_short[{{ $l.Code }}]" value="{{ $l.WeekShort }}">
+                                    </div>
+                                    <div class="col-12 mb-1">
+                                        <label>{{ printf (t "Неделя (%s)") $l.Code }}</label>
+                                        <input type="text" class="form-control" name="week_long[{{ $l.Code }}]" value="{{ $l.WeekLong }}">
+                                    </div>
+                                    <div class="col-12 mb-1">
+                                        <label>{{ printf (t "Месяц (короткий) (%s)") $l.Code }}</label>
+                                        <input type="text" class="form-control" name="month_short[{{ $l.Code }}]" value="{{ $l.MonthShort }}">
+                                    </div>
+                                    <div class="col-12 mb-1">
+                                        <label>{{ printf (t "Месяц (%s)") $l.Code }}</label>
+                                        <input type="text" class="form-control" name="month_long[{{ $l.Code }}]" value="{{ $l.MonthLong }}">
+                                    </div>
+                                </div>
+                                {{ end }}
+
+                                <div class="col-12 mb-1">
+                                    <label>{{ t "E-mail" }}</label>
+                                    <input type="email" class="form-control" name="email" value="{{ $s.Email }}" placeholder="admin@example.com">
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <label class="d-block">{{ t "Выключить сайт" }}</label>
+                                    <div class="custom-control custom-switch custom-control-inline">
+                                        <input type="checkbox" name="status" value="1" class="custom-control-input"
+                                            id="customSwitchStatus" {{ if $s.Status }}checked{{ end }}>
+                                        <label class="custom-control-label" for="customSwitchStatus"></label>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <div class="form-group">
+                                        <label>{{ t "Поиск по" }}</label>
+                                        <select name="search_ids[]" multiple="multiple" class="form-control select2">
+                                            {{ range .SearchOptions }}
+                                            <option value="{{ .ID }}" {{ if .Selected }}selected{{ end }}>{{ .Title }}</option>
+                                            {{ end }}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <div class="form-group">
+                                        <label>{{ t "Вкл сортировок" }}</label>
+                                        <select name="sorting_ids[]" multiple="multiple" class="form-control select2">
+                                            {{ range .SortingOptions }}
+                                            <option value="{{ .ID }}" {{ if .Selected }}selected{{ end }}>{{ .Title }}</option>
+                                            {{ end }}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <div class="form-group">
+                                        <label>{{ t "Язык по умолчанию" }}</label>
+                                        <select name="default_lang" class="form-control" required>
+                                            {{ range .Langs }}
+                                            <option value="{{ .Code }}" {{ if .Default }}selected{{ end }}>{{ .Name }}</option>
+                                            {{ end }}
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <label>{{ t "Привязка админ панели к IP адресу" }}</label>
+                                    <input type="text" class="form-control" name="admin_ips" value="{{ $s.AdminIPs }}"
+                                        placeholder="192.168.40.118, 192.168.40.119">
+                                    <small class="text-muted">{{ t "Если IP-адресов несколько, разделите их запятыми." }}</small>
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>{{ t "Telegram Bot Token" }}</label>
+                                                <input type="text" class="form-control" name="bot_token" value="{{ $s.BotToken }}"
+                                                    placeholder="123456:ABC-DEF...">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>{{ t "Chat ID" }}</label>
+                                                <input type="text" class="form-control" name="chat_id" value="{{ $s.ChatID }}"
+                                                    placeholder="-1001234567890">
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-12 mb-1">
+                                    <a href="#myModal" role="button" class="btn btn-info waves-effect waves-light"
+                                        data-toggle="modal">
+                                        <i class="feather icon-image"></i> {{ t "Фото" }}
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mt-3">
+                        <div class="col-12 d-flex justify-content-between">
+                            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">{{ t "Назад" }}</button>
+                            <button type="submit" class="btn btn-primary px-3">{{ t "Обновить" }}</button>
+                        </div>
+                    </div>
+
+                    {{ template "admin/components/modal" . }}
+                </form>
+            </section>
+        </div>
+    </div>
+</div>
+{{ end }}
+
+{{ define "scripts" }}
+<script>
+    $('.select2').select2();
+</script>
+{{ end }}

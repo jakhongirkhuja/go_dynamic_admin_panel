@@ -2,11 +2,12 @@
 {{ $path := .CurrentPath }}
 {{ $aUsers := eq $path "/admin/users" }}
 {{ $aRoles := eq $path "/admin/roles" }}
+{{ $aSettings := eq $path "/admin/settings" }}
 {{ $aLangs := eq $path "/admin/langs" }}
 {{ $aList := eq $path "/admin/content/list" }}
 {{ $aCountry := eq $path "/admin/content/country" }}
 {{ $aSocial := eq $path "/admin/social-links" }}
-{{ $aSupports := eq $path "/admin/supports/index/form" }}
+{{ $aForms := eq $path "/admin/forms/index/form" }}
 <div class="main-menu menu-fixed menu-dark menu-accordion menu-shadow" data-scroll-to-active="true">
     <div class="navbar-header">
         <a class="navbar-brand" href="/admin">
@@ -17,62 +18,71 @@
     <div class="main-menu-content">
 
         <ul class="navigation navigation-main" id="main-menu-navigation" data-menu="menu-navigation">
+            {{ if .isAdmin }}
             <li class=" nav-item ">
-                <a href="#"><i class="feather icon-user"></i><span class="menu-title" data-i18n="User">Admin</span></a>
+                <a href="#"><i class="feather icon-user"></i><span class="menu-title" data-i18n="User">{{ t "Admin" }}</span></a>
                 <ul class="menu-content">
                     <li class="{{ if $aUsers }}active{{ end }}">
                         <a href="/admin/users">
-                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="List">Users</span></a>
+                            <i class="feather icon-circle"></i><span class="menu-item" data-i18n="List">{{ t "Users" }}</span></a>
                     </li>
                     <li class="{{ if $aRoles }}active{{ end }}">
                         <a href="/admin/roles"><i class="feather icon-circle"></i><span class="menu-item"
-                                data-i18n="View">Roles</span></a>
+                                data-i18n="View">{{ t "Roles" }}</span></a>
                     </li>
                 </ul>
             </li>
 
             <li class=" nav-item">
                 <a href="/admin/menus"><i class="feather icon-circle"></i><span class="menu-item"
-                        data-i18n="Shop">Меню</span></a>
+                        data-i18n="Shop">{{ t "Меню" }}</span></a>
             </li>
 
             <li class=" nav-item "><a href="#"><i class="feather icon-settings"></i><span class="menu-title"
-                        data-i18n="User">Настройки</span></a>
+                        data-i18n="User">{{ t "Настройки" }}</span></a>
                 <ul class="menu-content">
+                    <li class="{{ if $aSettings }}active{{ end }}">
+                        <a href="/admin/settings"><i class="feather icon-circle"></i><span class="menu-item"
+                                data-i18n="Site">{{ t "Сайт" }}</span></a>
+                    </li>
                     <li class="{{ if $aLangs }}active{{ end }}">
                         <a href="/admin/langs"><i class="feather icon-circle"></i><span class="menu-item"
-                                data-i18n="View">Lang</span></a>
+                                data-i18n="View">{{ t "Lang" }}</span></a>
                     </li>
                     <li class="{{ if $aList }}active{{ end }}">
                         <a href="/admin/content/list"><i class="feather icon-circle"></i><span class="menu-item"
-                                data-i18n="List">Список</span></a>
+                                data-i18n="List">{{ t "Список" }}</span></a>
                     </li>
                     <li class="{{ if $aCountry }}active{{ end }}">
                         <a href="/admin/content/country"><i class="feather icon-circle"></i><span class="menu-item"
-                                data-i18n="List">Государство</span></a>
+                                data-i18n="List">{{ t "Государство" }}</span></a>
                     </li>
                     <li class="{{ if $aSocial }}active{{ end }}">
                         <a href="/admin/social-links"><i class="feather icon-circle"></i><span class="menu-item"
-                                data-i18n="View">Соц сети</span></a>
+                                data-i18n="View">{{ t "Соц сети" }}</span></a>
                     </li>
                 </ul>
             </li>
 
-            <li class=" navigation-header"><span>Sahifalar</span>
+            {{ end }}
+
+            <li class=" navigation-header"><span>{{ t "Sahifalar" }}</span>
             </li>
 
             {{ range .globalmenus }}
             {{ template "admin/components/menu-item" (menuItemArgs . $path "") }}
             {{ end }}
 
-            <li class=" navigation-header"><span>Formalar</span>
+            {{ if .isAdmin }}
+            <li class=" navigation-header"><span>{{ t "Formalar" }}</span>
             </li>
 
-            <li class="nav-item {{ if $aSupports }}active{{ end }}">
-                <a href="/admin/supports/index/form"><i class="feather icon-mail "></i>
-                    <span class="menu-item" data-i18n="View">Contacts</span>
+            <li class="nav-item {{ if $aForms }}active{{ end }}">
+                <a href="/admin/forms/index/form"><i class="feather icon-mail "></i>
+                    <span class="menu-item" data-i18n="View">{{ t "Contacts" }}</span>
                 </a>
             </li>
+            {{ end }}
         </ul>
     </div>
 </div>

@@ -8,6 +8,7 @@ func Run() {
 	seedPosts()
 	seedPostImages()
 	seedLangs()
+	seedSettings()
 	seedMenuSettings()
 	seedContentSettings()
 	seedCountries()

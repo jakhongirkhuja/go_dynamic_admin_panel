@@ -15,6 +15,7 @@ func FuncMap() template.FuncMap {
 		"sectionValue": SectionValue,
 		"SectionValue": SectionValue,
 		"menuItemArgs": MenuItemArgs,
+		"t":            func(key string) string { return key }, // replaced per request with the admin language
 	}
 }
 

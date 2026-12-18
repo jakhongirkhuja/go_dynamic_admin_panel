@@ -8,10 +8,10 @@
             <div class="content-header-left col-md-9 col-12 mb-2">
                 <div class="row breadcrumbs-top">
                     <div class="col-12">
-                        <h2 class="content-header-title float-left mb-0">Изменить</h2>
+                        <h2 class="content-header-title float-left mb-0">{{ t "Изменить" }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
                                 <li class="breadcrumb-item"><a href="{{ $f.BackURL }}">{{ .Category }}</a></li>
                             </ol>
                         </div>
@@ -22,7 +22,7 @@
 
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
 
             <section class="langs-edit">
@@ -35,7 +35,7 @@
                                 <li class="nav-item fx align-items-center">
                                     <a class="nav-link {{ if eq $i 0 }}active{{ end }}" data-toggle="tab"
                                         href="#lang{{ $l.Code }}">
-                                        {{ if $l.Flag }}<img src="{{ $l.Flag }}" class="size_small" alt="flag">{{ end }}
+                                        {{ if $l.Flag }}<img src="{{ $l.Flag }}" class="size_small" alt="{{ t `flag` }}">{{ end }}
                                         {{ $l.Name }}
                                     </a>
                                 </li>
@@ -67,11 +67,11 @@
                             <div class="row">
                                 <div class="col-md-4 mb-1">
                                     <a href="#myModal" role="button" class="btn btn-outline-primary"
-                                        data-toggle="modal"><i class="feather icon-image"></i> Rasm tanlash</a>
+                                        data-toggle="modal"><i class="feather icon-image"></i> {{ t "Rasm tanlash" }}</a>
                                 </div>
                                 <div class="col-md-4">
                                     <div class="custom-control custom-switch custom-switch-info">
-                                        <p class="mb-0">Admin ko'rinishi</p>
+                                        <p class="mb-0">{{ t "Admin ko'rinishi" }}</p>
                                         <input type="checkbox" class="custom-control-input" name="show_admin"
                                             id="show_admin" {{ if $f.ShowAdmin }}checked{{ end }}>
                                         <label class="custom-control-label" for="show_admin"></label>
@@ -79,7 +79,7 @@
                                 </div>
                                 <div class="col-md-4">
                                     <div class="custom-control custom-switch custom-switch-success">
-                                        <p class="mb-0">Status (Aktiv)</p>
+                                        <p class="mb-0">{{ t "Status (Aktiv)" }}</p>
                                         <input type="checkbox" class="custom-control-input" name="status" id="status"
                                             {{ if $f.Status }}checked{{ end }}>
                                         <label class="custom-control-label" for="status"></label>
@@ -91,8 +91,8 @@
 
                     <div class="row">
                         <div class="col-12 d-flex justify-content-between">
-                            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Orqaga</button>
-                            <button type="submit" class="btn btn-primary px-3">Yangilash</button>
+                            <button type="button" class="btn btn-outline-secondary" onclick="history.back()">{{ t "Orqaga" }}</button>
+                            <button type="submit" class="btn btn-primary px-3">{{ t "Yangilash" }}</button>
                         </div>
                     </div>
 
@@ -108,7 +108,7 @@
 {{/* Одно динамическое поле формы */}}
 {{ define "content-edit-field" }}
 <div class="form-group">
-    <label>{{ .Label }}</label>
+    <label>{{ t .Label }}</label>
     {{ if or (eq .Type "textarea") (eq .Type "textarea-editor") }}
     {{ $cls := "form-control" }}{{ if eq .Type "textarea-editor" }}{{ $cls = "form-control summernote" }}{{ end }}
     <textarea class="{{ $cls }}" name="{{ .Name }}">{{ .Value }}</textarea>

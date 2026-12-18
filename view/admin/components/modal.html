@@ -7,28 +7,27 @@
     <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="myModalLabel">Загрузки</h5>
-                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
+                <h5 class="modal-title" id="myModalLabel">{{ t "Загрузки" }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ t `Close` }}"><span
                         aria-hidden="true">×</span></button>
             </div>
             <div class="modal-body drop-zone" id="dropZone">
                 <div class="media-controls">
                     <div class="media-header">
                         <button type="button" class="btn btn-success" id="media-add"><i class="fa fa-plus"
-                                aria-hidden="true"></i><span>Добавить</span></button>
+                                aria-hidden="true"></i><span>{{ t "Добавить" }}</span></button>
                         <button type="button" class="btn btn-success delete_image" id="image-delete"><i
-                                class="fa fa-trash-o" aria-hidden="true"></i><span>Удалить все</span></button>
+                                class="fa fa-trash-o" aria-hidden="true"></i><span>{{ t "Удалить все" }}</span></button>
                         <button type="button" class="btn btn-success delete_image_select" id="image-delete-btn"
-                            disabled><i class="fa fa-trash-o" aria-hidden="true"></i><span>Удалить
-                                выбранные</span></button>
+                            disabled><i class="fa fa-trash-o" aria-hidden="true"></i><span>{{ t "Удалить выбранные" }}</span></button>
                         <span id="media-selection" class="media-selection"></span>
                     </div>
-                    <p class="media-help">Add files or drop them here. Drag the move handle to reorder.</p>
-                    <p id="media-move-help" class="media-help sr-only">Use Alt + arrow keys to move this file.</p>
+                    <p class="media-help">{{ t "Add files or drop them here. Drag the move handle to reorder." }}</p>
+                    <p id="media-move-help" class="media-help sr-only">{{ t "Use Alt + arrow keys to move this file." }}</p>
                     <details class="media-limits">
-                        <summary>File types and limits</summary>
-                        <p>Allowed formats: {{ .MediaFormatsLabel }}. Maximum file size: {{ .MediaMaxLabel }}.</p>
-                        {{ if not .MediaEdit }}<p>You can add up to {{ .MediaMaxCount }} files before saving.</p>{{ end
+                        <summary>{{ t "File types and limits" }}</summary>
+                        <p>{{ printf (t "Allowed formats: %s. Maximum file size: %s.") .MediaFormatsLabel .MediaMaxLabel }}</p>
+                        {{ if not .MediaEdit }}<p>{{ printf (t "You can add up to %d files before saving.") .MediaMaxCount }}</p>{{ end
                         }}
                     </details>
                     <input id="file" type="file" name="images[]" hidden multiple accept="{{ .MediaAccept }}">
@@ -38,19 +37,18 @@
                     <div id="progress-container" hidden>
                         <div class="media-progress-heading"><span id="media-upload-label"></span><span
                                 id="inside">0%</span></div>
-                        <div class="media-progress-track" role="progressbar" aria-label="Upload progress"
+                        <div class="media-progress-track" role="progressbar" aria-label="{{ t `Upload progress` }}"
                             aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
                             <div id="progress-bar"></div>
                         </div>
                     </div>
                     <div id="media-error" class="media-error" role="alert" hidden></div>
-                    <button type="button" id="media-order-retry" class="media-retry" hidden>Retry saving order</button>
+                    <button type="button" id="media-order-retry" class="media-retry" hidden>{{ t "Retry saving order" }}</button>
                     <p id="media-status" class="media-status" role="status" aria-live="polite"></p>
                 </div>
                 <div class="media-scroll media-block" id="reset" aria-busy="false">
-                    <p id="media-empty" class="media-empty" {{ if .MediaImages }}hidden{{ end }}>No files yet. Add files
-                        or drop them here.</p>
-                    <ul class="thumbnails list-unstyled" id="media_list" aria-label="Загрузки">
+                    <p id="media-empty" class="media-empty" {{ if .MediaImages }}hidden{{ end }}>{{ t "No files yet. Add files or drop them here." }}</p>
+                    <ul class="thumbnails list-unstyled" id="media_list" aria-label="{{ t `Загрузки` }}">
                         {{ range .MediaImages }}
                         {{ template "admin/components/media-thumb" . }}
                         {{ end }}
@@ -70,8 +68,8 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content small">
             <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deleteImageModalTitle">Подтвердите удаление</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span
+                <h5 class="modal-title" id="deleteImageModalTitle">{{ t "Подтвердите удаление" }}</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="{{ t `Close` }}"><span
                         aria-hidden="true">×</span></button>
             </div>
             <div class="modal-body">
@@ -80,8 +78,8 @@
                 <div class="media-error" role="alert" hidden></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-danger media-confirm-delete">Удалить</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ t "Отмена" }}</button>
+                <button type="button" class="btn btn-danger media-confirm-delete">{{ t "Удалить" }}</button>
             </div>
         </div>
     </div>
@@ -93,8 +91,8 @@
     <div class="modal-dialog modal-dialog-centered" role="document">
         <div class="modal-content small">
             <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title" id="deleteImageSelectionsModalTitle">Подтвердите удаление</h5>
-                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close"><span
+                <h5 class="modal-title" id="deleteImageSelectionsModalTitle">{{ t "Подтвердите удаление" }}</h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="{{ t `Close` }}"><span
                         aria-hidden="true">×</span></button>
             </div>
             <div class="modal-body">
@@ -103,8 +101,8 @@
                 <div class="media-error" role="alert" hidden></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">Отмена</button>
-                <button type="button" class="btn btn-danger media-confirm-delete">Удалить</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ t "Отмена" }}</button>
+                <button type="button" class="btn btn-danger media-confirm-delete">{{ t "Удалить" }}</button>
             </div>
         </div>
     </div>

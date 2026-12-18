@@ -7,12 +7,12 @@
             <div class="content-header-left col-md-9 col-12 mb-2">
                 <div class="row breadcrumbs-top">
                     <div class="col-12">
-                        <h2 class="content-header-title float-left mb-0">Языки</h2>
+                        <h2 class="content-header-title float-left mb-0">{{ t "Языки" }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
-                                <li class="breadcrumb-item"><a href="/admin/langs">Языки</a></li>
-                                <li class="breadcrumb-item active">Добавить</li>
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
+                                <li class="breadcrumb-item"><a href="/admin/langs">{{ t "Языки" }}</a></li>
+                                <li class="breadcrumb-item active">{{ t "Добавить" }}</li>
                             </ol>
                         </div>
                     </div>
@@ -21,7 +21,7 @@
         </div>
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
             <section class="langs-edit">
                 <div class="card">
@@ -33,7 +33,7 @@
                                         data-toggle="tab" href="#account" aria-controls="account" role="tab"
                                         aria-selected="true">
                                         <i class="feather icon-user mr-25"></i><span
-                                            class="d-none d-sm-block">Language</span>
+                                            class="d-none d-sm-block">{{ t "Language" }}</span>
                                     </a>
                                 </li>
                             </ul>
@@ -44,49 +44,49 @@
                                         <div class="row">
                                             <div class="col-12">
                                                 <div class="form-group">
-                                                    <label for="code">Code</label>
+                                                    <label for="code">{{ t "Code" }}</label>
                                                     <input id="code" type="text" class="form-control" name="code"
-                                                        placeholder="e.g., en" value="{{ .Lang.Code }}" required>
+                                                        placeholder="{{ t `e.g., en` }}" value="{{ .Lang.Code }}" required>
                                                 </div>
 
                                                 <div class="form-group">
-                                                    <label for="name">Admin Name</label>
+                                                    <label for="name">{{ t "Admin Name" }}</label>
                                                     <input id="name" type="text" class="form-control" name="name"
-                                                        placeholder="Language Name" value="{{ .Lang.Name }}" required>
+                                                        placeholder="{{ t `Language Name` }}" value="{{ .Lang.Name }}" required>
                                                 </div>
 
                                                 <div class="form-group">
-                                                    <label for="short_name">Short Name</label>
+                                                    <label for="short_name">{{ t "Short Name" }}</label>
                                                     <input id="short_name" type="text" class="form-control"
-                                                        name="short_name" placeholder="e.g., EN"
+                                                        name="short_name" placeholder="{{ t `e.g., EN` }}"
                                                         value="{{ .Lang.ShortName }}">
                                                 </div>
 
                                                 <div class="form-group">
-                                                    <label for="locale">Locale</label>
+                                                    <label for="locale">{{ t "Locale" }}</label>
                                                     <input id="locale" type="text" class="form-control" name="locale"
-                                                        placeholder="e.g., en_US" value="{{ .Lang.Locale }}">
+                                                        placeholder="{{ t `e.g., en_US` }}" value="{{ .Lang.Locale }}">
                                                 </div>
 
                                                 <div class="form-group">
-                                                    <label for="flag_icon">Flag Icon</label>
+                                                    <label for="flag_icon">{{ t "Flag Icon" }}</label>
                                                     <input id="flag_icon" type="text" class="form-control"
                                                         name="flag_icon" value="{{ .Lang.FlagIcon }}">
                                                 </div>
 
                                                 <div class="form-group">
-                                                    <label for="sort_order">Sort Order</label>
+                                                    <label for="sort_order">{{ t "Sort Order" }}</label>
                                                     <input id="sort_order" type="number" class="form-control"
                                                         name="sort_order" value="{{ .Lang.SortOrder }}">
                                                 </div>
 
                                                 <div class="form-group">
-                                                    <label for="status">Status</label>
+                                                    <label for="status">{{ t "Status" }}</label>
                                                     <select id="status" name="status" class="form-control">
-                                                        <option value="1" {{ if .Lang.Status }}selected{{ end }}>Active
+                                                        <option value="1" {{ if .Lang.Status }}selected{{ end }}>{{ t "Active" }}
                                                         </option>
                                                         <option value="0" {{ if not .Lang.Status }}selected{{ end }}>
-                                                            Inactive</option>
+                                                            {{ t "Inactive" }}</option>
                                                     </select>
                                                 </div>
 
@@ -95,8 +95,7 @@
                                                         <input type="checkbox" class="custom-control-input"
                                                             id="isDefault" name="is_default" value="1" {{ if
                                                             .Lang.IsDefault }}checked{{ end }}>
-                                                        <label class="custom-control-label" for="isDefault">Default
-                                                            Language</label>
+                                                        <label class="custom-control-label" for="isDefault">{{ t "Default Language" }}</label>
                                                     </div>
                                                 </div>
                                             </div>
@@ -104,14 +103,14 @@
                                         <div class="form-group">
                                             <a href="#myModal" role="button"
                                                 class="btn btn-info waves-effect waves-light" data-toggle="modal">
-                                                <i class="feather icon-image"></i> Фото
+                                                <i class="feather icon-image"></i> {{ t "Фото" }}
                                             </a>
                                         </div>
 
                                         <div class="row mt-3">
                                             <div class="col-12 d-flex justify-content-between">
-                                                <a href="/admin/langs" class="btn btn-outline-secondary">Orqaga</a>
-                                                <button type="submit" class="btn btn-primary px-3">Saqlash</button>
+                                                <a href="/admin/langs" class="btn btn-outline-secondary">{{ t "Orqaga" }}</a>
+                                                <button type="submit" class="btn btn-primary px-3">{{ t "Saqlash" }}</button>
                                             </div>
                                         </div>
 

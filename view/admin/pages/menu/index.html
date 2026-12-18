@@ -7,10 +7,10 @@
             <div class="content-header-left col-md-4 col-12 mb-2">
                 <div class="row breadcrumbs-top">
                     <div class="col-12">
-                        <h2 class="content-header-title float-left mb-0">Меню</h2>
+                        <h2 class="content-header-title float-left mb-0">{{ t "Меню" }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
                             </ol>
                         </div>
                     </div>
@@ -22,12 +22,12 @@
                     <a href="/admin/menus/create" class="btn btn-primary pull-right waves-effect waves-light"
                         type="button">
                         <i class="feather icon-plus icon-white"></i>
-                        <span>Добавить</span>
+                        <span>{{ t "Добавить" }}</span>
                     </a>
                     <a href="/admin/menus/settings" class="btn btn-primary pull-right waves-effect waves-light mr-2"
                         type="button">
                         <i class="feather icon-settings  icon-white"></i>
-                        <span>Настройки</span>
+                        <span>{{ t "Настройки" }}</span>
                     </a>
                 </div>
             </div>
@@ -35,7 +35,7 @@
 
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
 
             <ul class="menu" id="sortable">
@@ -57,21 +57,21 @@
 
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalTitle">Подтвердите удаление</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <h5 class="modal-title" id="deleteModalTitle">{{ t "Подтвердите удаление" }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ t `Close` }}">
                         ×
                     </button>
                 </div>
 
                 <div class="modal-body">
-                    Вы действительно хотите удалить этот раздел?
+                    {{ t "Вы действительно хотите удалить этот раздел?" }}
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Назад</button>
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">{{ t "Назад" }}</button>
 
                     <button type="submit" class="btn btn-danger">
-                        Удалить
+                        {{ t "Удалить" }}
                     </button>
                 </div>
             </div>
@@ -93,7 +93,7 @@
                 <input class="form-control" value="{{ .SortOrder }}" name="sort_order">
             </form>
             <span class="menu__title">
-                {{ if $title }}{{ $title }}{{ else if .URL }}{{ .URL }}{{ else }}#{{ .ID }}{{ end }} ({{ .Type }})
+                {{ if $title }}{{ $title }}{{ else if .URL }}{{ .URL }}{{ else }}#{{ .ID }}{{ end }} ({{ t .Type }})
             </span>
         </div>
 

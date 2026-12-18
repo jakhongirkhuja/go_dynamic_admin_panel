@@ -1,0 +1,129 @@
+{{ define "admin/auth/login" }}
+<!DOCTYPE html>
+<html lang="{{ .lang }}">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="PROEND TEAM" />
+    <title>{{ t "PROEND-TEAM CMS — Вход" }}</title>
+    <link rel="preload" href="/public/assets/admin/assets/fonts/stylesheet.css" as="style" />
+    <link rel="stylesheet" type="text/css" href="/public/assets/admin/assets/fonts/stylesheet.css" />
+    <link rel="stylesheet" type="text/css" href="/public/assets/admin/app-assets/css/bootstrap.css">
+    <link rel="stylesheet" type="text/css" href="/public/assets/fonts/font-awesome/css/font-awesome.min.css" />
+    <link rel="stylesheet" type="text/css" href="/public/assets/admin/assets/css/style.css" />
+    <link rel="stylesheet" type="text/css"
+        href="/public/assets/admin/assets/css/main.css" />
+    <link rel="icon" type="text/css" href="/public/assets/admin/assets/images/favicon.svg" />
+</head>
+
+<body>
+    <main class="page">
+        <img src="/public/assets/admin/assets/images/proend-dark.svg" class="proend " alt="Proend" />
+        <section class="login-panel">
+            
+            <form class="card" method="post"
+                action="/admin/login">
+                <h2>{{ t "Добро пожаловать в панель администратора" }} </h2>
+
+                {{ if .errors }}
+<ul class="list-group mb-1">
+{{ range .errors }}<li class="list-group-item list-group-item-danger">{{ t . }}</li>
+{{ end }}</ul>
+{{ end }}
+
+
+                <div class="field">
+                    <label for="username">{{ t "Имя пользователя" }}</label>
+                    <div class="input-wrapper">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M9.99998 9.99996C12.3012 9.99996 14.1666 8.13448 14.1666 5.83329C14.1666 3.53211 12.3012 1.66663 9.99998 1.66663C7.69879 1.66663 5.83331 3.53211 5.83331 5.83329C5.83331 8.13448 7.69879 9.99996 9.99998 9.99996Z"
+                                stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path
+                                d="M17.1583 18.3333C17.1583 15.1083 13.95 12.5 10 12.5C6.05001 12.5 2.84167 15.1083 2.84167 18.3333"
+                                stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+
+                        <input class="input" type="text" id="username"
+                            name="username" placeholder="{{ t `Имя пользователя` }}" required minlength="3" />
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password">{{ t "Пароль" }}</label>
+                    <div class="input-wrapper">
+                        <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                            xmlns="http://www.w3.org/2000/svg">
+                            <path
+                                d="M5 8.33329V6.66663C5 3.90829 5.83333 1.66663 10 1.66663C14.1667 1.66663 15 3.90829 15 6.66663V8.33329"
+                                stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path
+                                d="M10 15.4167C11.1506 15.4167 12.0834 14.4839 12.0834 13.3333C12.0834 12.1827 11.1506 11.25 10 11.25C8.84943 11.25 7.91669 12.1827 7.91669 13.3333C7.91669 14.4839 8.84943 15.4167 10 15.4167Z"
+                                stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                            <path
+                                d="M14.1667 18.3334H5.83335C2.50002 18.3334 1.66669 17.5 1.66669 14.1667V12.5C1.66669 9.16671 2.50002 8.33337 5.83335 8.33337H14.1667C17.5 8.33337 18.3334 9.16671 18.3334 12.5V14.1667C18.3334 17.5 17.5 18.3334 14.1667 18.3334Z"
+                                stroke="#64748B" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+
+                        <input class="input" type="password" id="password"
+                            name="password" placeholder="{{ t `Пароль` }}" required minlength="6" />
+                        <button class="right clickable" type="button" onclick="togglePassword()">
+                            <i class="fa fa-eye" id="eye-icon" style="pointer-events: none;">
+                            </i>
+                        </button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="captcha">{{ t "Капча" }}</label>
+                    <div class="field-wrapper">
+                        <div class="input-wrapper">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M8.74167 1.8583L4.58334 3.42497C3.62501 3.7833 2.84167 4.91663 2.84167 5.9333V12.125C2.84167 13.1083 3.49167 14.4 4.28334 14.9916L7.86667 17.6666C9.04167 18.55 10.975 18.55 12.15 17.6666L15.7333 14.9916C16.525 14.4 17.175 13.1083 17.175 12.125V5.9333C17.175 4.9083 16.3917 3.77497 15.4333 3.41663L11.275 1.8583C10.5667 1.59997 9.43334 1.59997 8.74167 1.8583Z"
+                                    stroke="#64748B" stroke-width="1.5" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                                <path
+                                    d="M9.99998 10.4167C10.9205 10.4167 11.6666 9.67052 11.6666 8.75004C11.6666 7.82957 10.9205 7.08337 9.99998 7.08337C9.07951 7.08337 8.33331 7.82957 8.33331 8.75004C8.33331 9.67052 9.07951 10.4167 9.99998 10.4167Z"
+                                    stroke="#64748B" stroke-width="1.5" stroke-miterlimit="10"
+                                    stroke-linecap="round" stroke-linejoin="round" />
+                                <path d="M10 10.4166V12.9166" stroke="#64748B" stroke-width="1.5"
+                                    stroke-miterlimit="10" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                            <input class="input" type="text" id="captcha" name="captcha"
+                                placeholder="{{ t `Капча` }}" value="" required minlength="4" />
+
+                        </div>
+                        <div class="captcha-image">
+                            {{ .captcha }}
+                        </div>
+
+                        <button id="reload" data-error="{{ t `Captcha reload failed` }}" type="button" class="captcha-refresh reload rounded">
+                            <svg width="20" height="20" viewBox="0 0 20 20" fill="none"
+                                xmlns="http://www.w3.org/2000/svg">
+                                <path
+                                    d="M18.3333 9.99996C18.3333 14.6 14.6 18.3333 9.99996 18.3333C5.39996 18.3333 2.59163 13.7 2.59163 13.7M2.59163 13.7H6.35829M2.59163 13.7V17.8666M1.66663 9.99996C1.66663 5.39996 5.36663 1.66663 9.99996 1.66663C15.5583 1.66663 18.3333 6.29996 18.3333 6.29996M18.3333 6.29996V2.13329M18.3333 6.29996H14.6333"
+                                    stroke="#008DD3" stroke-width="2" stroke-linecap="round"
+                                    stroke-linejoin="round" />
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+                <button class="btn" type="submit">{{ t "Войти" }}</button>
+                <div class="footer">{{ t "Разработано:" }}
+                    <a href="https://proend.uz" target="_blank"><img
+                            src="/public/assets/admin/assets/images/proend-dark.svg" alt="Proend" /></a>
+                </div>
+            </form>
+        </section>
+        <div class="copyright">© {{ t "Copyright" }} {{ .year }}, PROEND-TEAM</div>
+    </main>
+<script src="/public/assets/admin/assets/js/login.js"></script>
+</body>
+
+
+
+</html>
+{{ end }}

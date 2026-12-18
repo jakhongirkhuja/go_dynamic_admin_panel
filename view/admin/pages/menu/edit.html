@@ -8,12 +8,12 @@
             <div class="content-header-left col-md-9 col-12 mb-2">
                 <div class="row breadcrumbs-top">
                     <div class="col-12">
-                        <h2 class="content-header-title float-left mb-0">Изменить</h2>
+                        <h2 class="content-header-title float-left mb-0">{{ t "Изменить" }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
-                                <li class="breadcrumb-item"><a href="/menus">Меню</a></li>
-                                <li class="breadcrumb-item"><a href="#" onclick="history.go(-1)">Назад</a></li>
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
+                                <li class="breadcrumb-item"><a href="/menus">{{ t "Меню" }}</a></li>
+                                <li class="breadcrumb-item"><a href="#" onclick="history.go(-1)">{{ t "Назад" }}</a></li>
                             </ol>
                         </div>
                     </div>
@@ -23,7 +23,7 @@
 
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
 
             <section class="langs-edit">
@@ -40,7 +40,7 @@
                                 <li class="nav-item fx align-items-center">
                                     <a class="nav-link {{ if eq $i 0 }}active{{ end }}" data-toggle="tab"
                                         href="#lang{{ $l.Code }}">
-                                        {{ if $l.Flag }}<img src="{{ $l.Flag }}" class="size_small" alt="flag">{{ end }}
+                                        {{ if $l.Flag }}<img src="{{ $l.Flag }}" class="size_small" alt="{{ t `flag` }}">{{ end }}
                                         {{ $l.Name }}
                                     </a>
                                 </li>
@@ -72,7 +72,7 @@
                             <div class="row">
                                 <div class="col-12">
                                     <div class="form-group menu-parent-field" id="menu-parent-field">
-                                        <label for="menu-parent">Kategoriya</label>
+                                        <label for="menu-parent">{{ t "Kategoriya" }}</label>
                                         <select id="menu-parent" name="parent_id" class="form-control">
                                             <option value=""></option>
                                             {{ range $f.Parents }}
@@ -85,11 +85,10 @@
 
                                 <div class="col-12">
                                     <div class="form-group">
-                                        <label>Type</label>
+                                        <label>{{ t "Type" }}</label>
                                         <select name="type" class="form-control" id="menu-type" required>
                                             {{ range $f.Types }}
-                                            <option value="{{ .Value }}" {{ if .Selected }} selected{{ end }}>{{ .Label
-                                                }}</option>
+                                            <option value="{{ .Value }}" {{ if .Selected }} selected{{ end }}>{{ t .Label }}</option>
                                             {{ end }}
                                         </select>
                                     </div>
@@ -97,7 +96,7 @@
 
                                 <div class="col-12" id="menu-slug">
                                     <div class="form-group">
-                                        <label>Slug</label>
+                                        <label>{{ t "Slug" }}</label>
                                         <input type="text" name="slug" class="form-control slug" value="{{ $f.Slug }}">
                                     </div>
                                 </div>
@@ -111,7 +110,7 @@
 
                                 <div class="col-12 mb-1">
                                     <div class="form-group">
-                                        <label>Icon</label>
+                                        <label>{{ t "Icon" }}</label>
                                         <input type="text" name="icon" class="form-control" value="{{ $f.Icon }}">
                                     </div>
                                 </div>
@@ -119,14 +118,14 @@
                                 <div class="col-12 mb-1">
                                     <a href="#myModal" role="button" class="btn btn-info waves-effect waves-light"
                                         data-toggle="modal">
-                                        <i class="feather icon-image"></i> Rasm
+                                        <i class="feather icon-image"></i> {{ t "Rasm" }}
                                     </a>
                                 </div>
 
                                 <div class="col-4">
                                     <div class="form-check">
                                         <div class="custom-control custom-switch mb-1">
-                                            <p class="mb-0">QuickLink</p>
+                                            <p class="mb-0">{{ t "QuickLink" }}</p>
                                             <input type="checkbox" class="custom-control-input" name="test"
                                                 id="customSwitchTest" {{ if $f.QuickLink }} checked{{ end }}>
                                             <label class="custom-control-label" for="customSwitchTest"></label>
@@ -136,7 +135,7 @@
                                 <div class="col-4">
                                     <div class="form-check">
                                         <div class="custom-control custom-switch mb-1">
-                                            <p class="mb-0">Show Admin</p>
+                                            <p class="mb-0">{{ t "Show Admin" }}</p>
                                             <input type="checkbox" class="custom-control-input" name="show_admin"
                                                 id="customSwitchShowAdmin" {{ if $f.ShowAdmin }} checked{{ end }}>
                                             <label class="custom-control-label" for="customSwitchShowAdmin"></label>
@@ -146,7 +145,7 @@
                                 <div class="col-4">
                                     <div class="form-check">
                                         <div class="custom-control custom-switch custom-switch-success mb-1">
-                                            <p class="mb-0">Status</p>
+                                            <p class="mb-0">{{ t "Status" }}</p>
                                             <input type="checkbox" class="custom-control-input" name="status"
                                                 id="customSwitchStatus" {{ if $f.Status }} checked{{ end }}>
                                             <label class="custom-control-label" for="customSwitchStatus"></label>
@@ -160,8 +159,8 @@
                     <div class="row mt-3">
                         <div class="col-12 d-flex justify-content-between">
                             <button type="button" class="btn btn-outline-secondary"
-                                onclick="history.back()">Назад</button>
-                            <button type="submit" class="btn btn-primary px-3">Обновить</button>
+                                onclick="history.back()">{{ t "Назад" }}</button>
+                            <button type="submit" class="btn btn-primary px-3">{{ t "Обновить" }}</button>
                         </div>
                     </div>
 
@@ -178,7 +177,7 @@
 {{/* Одно динамическое поле (аналог блока @if($setting->type == ...)) */}}
 {{ define "menu-edit-field" }}
 <div class="form-group">
-    <label>{{ .Label }}</label>
+    <label>{{ t .Label }}</label>
     {{ if or (eq .Type "textarea") (eq .Type "textarea-editor") }}
     {{ $cls := "form-control" }}{{ if eq .Type "textarea-editor" }}{{ $cls = "form-control summernote" }}{{ end }}
     <textarea class="{{ $cls }}"

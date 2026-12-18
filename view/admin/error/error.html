@@ -2,8 +2,8 @@
 <section style="padding: 24px 0;">
     <h1>{{ .StatusCode }} — {{ .StatusText }}</h1>
     {{ if .Error }}
-    <p>{{ .Error }}</p>
+    <p>{{ t .Error }}</p>
     {{ end }}
-    <a href="/admin/posts">Back to Posts</a>
+    <a href="/admin/">{{ t "Back to the dashboard" }}</a>
 </section>
 {{ end }}

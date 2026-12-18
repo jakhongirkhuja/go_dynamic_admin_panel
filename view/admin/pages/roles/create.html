@@ -5,31 +5,31 @@
     <div class="content-wrapper">
         <div class="content-header row">
             <div class="col-12 mb-2">
-                <h2 class="content-header-title float-left mb-0">Новая роль</h2>
+                <h2 class="content-header-title float-left mb-0">{{ t "Новая роль" }}</h2>
             </div>
         </div>
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
             <div class="card">
                 <div class="card-body">
                     <form action="{{ .Action }}" method="POST" autocomplete="off">
                         <div class="form-group">
-                            <label for="name">Название</label>
+                            <label for="name">{{ t "Название" }}</label>
                             <input type="text" class="form-control" id="name" name="name" value="{{ .Role.Name }}" required>
                         </div>
-                        <label>Права по меню</label>
-                        <p class="text-muted">Отметка у родителя сразу ставится и снимается у всех его подпунктов.</p>
+                        <label>{{ t "Права по меню" }}</label>
+                        <p class="text-muted">{{ t "Отметка у родителя сразу ставится и снимается у всех его подпунктов." }}</p>
                         <div class="table-responsive">
                             <table class="table table-hover-animation mb-0" id="role-menus">
                                 <thead>
                                     <tr>
-                                        <th>Меню</th>
-                                        <th class="text-center">Просмотр</th>
-                                        <th class="text-center">Создание</th>
-                                        <th class="text-center">Изменение</th>
-                                        <th class="text-center">Удаление</th>
+                                        <th>{{ t "Меню" }}</th>
+                                        <th class="text-center">{{ t "Просмотр" }}</th>
+                                        <th class="text-center">{{ t "Создание" }}</th>
+                                        <th class="text-center">{{ t "Изменение" }}</th>
+                                        <th class="text-center">{{ t "Удаление" }}</th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -43,7 +43,7 @@
                                     </tr>
                                     {{ else }}
                                     <tr>
-                                        <td colspan="5" class="text-muted py-3">Меню пока нет.</td>
+                                        <td colspan="5" class="text-muted py-3">{{ t "Меню пока нет." }}</td>
                                     </tr>
                                     {{ end }}
                                 </tbody>
@@ -51,8 +51,8 @@
                         </div>
                         <div class="row mt-2">
                             <div class="col-12 d-flex justify-content-between">
-                                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">Назад</button>
-                                <button type="submit" class="btn btn-primary px-3">Сохранить</button>
+                                <button type="button" class="btn btn-outline-secondary" onclick="history.back()">{{ t "Назад" }}</button>
+                                <button type="submit" class="btn btn-primary px-3">{{ t "Сохранить" }}</button>
                             </div>
                         </div>
                     </form>

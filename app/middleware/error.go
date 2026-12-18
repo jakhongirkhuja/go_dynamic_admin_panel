@@ -53,10 +53,12 @@ func renderErrorPage(c *gin.Context, status int, message string) {
 		statusText = "Error"
 	}
 
-	viewName := "front/error"
-	if strings.HasPrefix(c.Request.URL.Path, "/admin") {
-		viewName = "admin/error"
+	if !strings.HasPrefix(c.Request.URL.Path, "/admin") {
+		// the site has no error template yet
+		c.String(status, "%d %s", status, statusText)
+		return
 	}
+	viewName := "admin/error/error"
 
 	controller.RenderPageWithStatus(c, status, viewName, gin.H{
 		"title":      fmt.Sprintf("%d %s", status, statusText),

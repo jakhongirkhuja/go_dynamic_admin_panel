@@ -15,6 +15,10 @@ func Refresh() {
 		page_section_images,
 		page_section_settings,
 		page_sections,
+		admin_sessions,
+		form_images,
+		forms,
+		setting_images,
 		settings,
 		langs,
 		menu_settings,
@@ -38,6 +42,7 @@ func Refresh() {
 func Run() {
 	createRolesTable()
 	createUsersTable()
+	createAdminSessionsTable()
 	createPostTable()
 	createPostImagesTable()
 	createMenusTable()
@@ -46,6 +51,9 @@ func Run() {
 	createMenuSettingsTable()
 	createLangsTable()
 	createSettingsTable()
+	createSettingImagesTable()
+	createFormsTable()
+	createFormImagesTable()
 	createPageSectionsTable()
 	createPageSectionSettingsTable()
 	createPageSectionImagesTable()

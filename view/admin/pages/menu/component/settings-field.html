@@ -8,19 +8,19 @@
 
         <div class="row">
             <div class="col-md-3 form-group">
-                <label>Key</label>
+                <label>{{ t "Key" }}</label>
                 <input type="text" class="form-control" name="fields[{{ $idx }}][key]" value="{{ $f.Key }}"
-                    placeholder="e.g. subtitle" data-field-key required>
+                    placeholder="{{ t `e.g. subtitle` }}" data-field-key required>
             </div>
 
             <div class="col-md-3 form-group">
-                <label>Label</label>
+                <label>{{ t "Label" }}</label>
                 <input type="text" class="form-control" name="fields[{{ $idx }}][label]" value="{{ $f.Label }}"
-                    placeholder="Field label" data-field-label required>
+                    placeholder="{{ t `Field label` }}" data-field-label required>
             </div>
 
             <div class="col-md-3 form-group">
-                <label>Type</label>
+                <label>{{ t "Type" }}</label>
                 <select class="form-control" name="fields[{{ $idx }}][type]" data-field-type>
                     <option value="text" {{ if eq $f.Type "text" }}selected{{ end }}>text</option>
                     <option value="number" {{ if eq $f.Type "number" }}selected{{ end }}>number</option>
@@ -34,23 +34,23 @@
             </div>
 
             <div class="col-md-3 form-group">
-                <label>Sort order</label>
+                <label>{{ t "Sort order" }}</label>
                 <input type="number" class="form-control" name="fields[{{ $idx }}][sort]" value="{{ $f.Sort }}">
             </div>
         </div>
 
         <div class="row">
             <div class="col-md-6 form-group">
-                <label>Options (comma-separated)</label>
+                <label>{{ t "Options (comma-separated)" }}</label>
                 <input type="text" class="form-control" name="fields[{{ $idx }}][options]" value="{{ $f.Options }}"
                     placeholder="opt1,opt2,opt3">
             </div>
 
             {{ if eq $ctx "section" }}
             <div class="col-md-6 form-group">
-                <label>Relation</label>
+                <label>{{ t "Relation" }}</label>
                 <input type="text" class="form-control" name="fields[{{ $idx }}][relation]" value="{{ $f.Relation }}"
-                    placeholder="Relation">
+                    placeholder="{{ t `Relation` }}">
             </div>
             {{ end }}
         </div>
@@ -60,7 +60,7 @@
                 <div class="custom-control custom-checkbox">
                     <input type="checkbox" class="custom-control-input" id="req_{{ $idx }}"
                         name="fields[{{ $idx }}][required]" value="on" {{ if eq $f.Required "on" }}checked{{ end }}>
-                    <label class="custom-control-label" for="req_{{ $idx }}">Required</label>
+                    <label class="custom-control-label" for="req_{{ $idx }}">{{ t "Required" }}</label>
                 </div>
             </div>
 
@@ -69,13 +69,13 @@
                     <input type="checkbox" class="custom-control-input" id="trans_{{ $idx }}"
                         name="fields[{{ $idx }}][is_translatable]" value="on" {{ if eq $f.IsTranslatable "on"
                         }}checked{{ end }}>
-                    <label class="custom-control-label" for="trans_{{ $idx }}">Translatable</label>
+                    <label class="custom-control-label" for="trans_{{ $idx }}">{{ t "Translatable" }}</label>
                 </div>
             </div>
 
             <div class="col text-right">
                 <button type="button" class="btn btn-sm btn-outline-danger remove-field" data-remove-field>
-                    Remove
+                    {{ t "Remove" }}
                 </button>
             </div>
         </div>

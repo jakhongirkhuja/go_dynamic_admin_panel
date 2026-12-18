@@ -3,6 +3,9 @@ package routes
 import (
 	controller "DynamicAdmin/app/controller/admin"
 	"DynamicAdmin/app/middleware"
+	"DynamicAdmin/app/models"
+	"net/http"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -10,10 +13,23 @@ import (
 func registerAdminRoutes(r *gin.Engine) {
 	r.Use(middleware.ErrorHandler())
 	admin := r.Group("/admin")
+	admin.Use(middleware.AdminLocale(), middleware.AdminIPGuard()) // other IP addresses (settings: admin_ips) go to the main page
+	admin.GET("/login", controller.ShowLogin)
+	admin.POST("/login", controller.Login)
+	admin.GET("/login/captcha", controller.LoginCaptcha)
+
+	admin = admin.Group("")
+	admin.Use(middleware.AdminAuth(), middleware.AdminCSRF()) // everything below needs a login and the CSRF token of it
 	{
 		admin.GET("/", controller.Dashboard)
+		admin.POST("/logout", controller.Logout)
+		admin.POST("/locale", controller.SetAdminLocale)
 
-		users := admin.Group("/users")
+		// users, roles, menus, settings, forms, languages, social links and posts: administrators only.
+		// Content and page sections below are open to roles that have the right in the menu.
+		adminOnly := admin.Group("", middleware.AdminOnly())
+
+		users := adminOnly.Group("/users")
 		{
 			users.GET("", controller.IndexUsers)
 			users.GET("/create", controller.ShowCreateUserForm)
@@ -24,7 +40,7 @@ func registerAdminRoutes(r *gin.Engine) {
 			users.POST("/:id/status", controller.UpdateUserStatus)
 		}
 
-		roles := admin.Group("/roles")
+		roles := adminOnly.Group("/roles")
 		{
 			roles.GET("", controller.IndexRoles)
 			roles.GET("/create", controller.ShowCreateRoleForm)
@@ -35,8 +51,7 @@ func registerAdminRoutes(r *gin.Engine) {
 			roles.POST("/:id/status", controller.UpdateRoleStatus)
 		}
 
-
-		posts := admin.Group("/posts")
+		posts := adminOnly.Group("/posts")
 		{
 			posts.GET("", controller.IndexPosts)
 			posts.GET("/new", controller.ShowCreatePostForm)
@@ -46,9 +61,25 @@ func registerAdminRoutes(r *gin.Engine) {
 			posts.POST("/:id/update", controller.UpdatePost)
 			posts.POST("/:id/delete", controller.DeletePost)
 		}
-		admin.GET("/langs-status/:id", controller.ToggleLangStatus)
 
-		langs := admin.Group("/langs")
+		forms := adminOnly.Group("/forms")
+		{
+			forms.GET("/index/:type", controller.IndexForms)
+			forms.GET("/:id", controller.ShowForm)
+			forms.POST("/:id/delete", controller.DeleteForm)
+		}
+		settings := adminOnly.Group("/settings")
+		{
+			settings.GET("", controller.ShowSettings)
+			settings.POST("", controller.SaveSettings)
+			settings.POST("/:id/images/upload", controller.SettingImageStore.UploadHandler)
+			settings.POST("/:id/images/order", controller.SettingImageStore.OrderHandler)
+			settings.POST("/:id/images/main", controller.SettingImageStore.MainHandler)
+			settings.POST("/:id/images/delete", controller.SettingImageStore.DeleteHandler)
+		}
+		adminOnly.GET("/langs-status/:id", controller.ToggleLangStatus)
+
+		langs := adminOnly.Group("/langs")
 		{
 			langs.GET("", controller.IndexLangs)
 			langs.GET("/new", controller.ShowCreateLangForm)
@@ -59,7 +90,7 @@ func registerAdminRoutes(r *gin.Engine) {
 			langs.POST("/:id/update", controller.UpdateLang)
 			langs.POST("/:id/delete", controller.DeleteLang)
 		}
-		menus := admin.Group("/menus")
+		menus := adminOnly.Group("/menus")
 		{
 			menus.GET("", controller.IndexMenus)
 			menus.GET("/new", controller.ShowCreateMenuForm)
@@ -83,7 +114,7 @@ func registerAdminRoutes(r *gin.Engine) {
 			menus.POST("/:id/sort", controller.UpdateMenuSort)     // новое
 		}
 
-		socials := admin.Group("/social-links")
+		socials := adminOnly.Group("/social-links")
 		{
 			socials.GET("", controller.IndexSocials)
 			socials.GET("/create", controller.ShowCreateSocialForm)
@@ -96,44 +127,57 @@ func registerAdminRoutes(r *gin.Engine) {
 
 		contents := admin.Group("/content/:category")
 		{
-			contents.GET("", controller.IndexContents)
-			contents.GET("/create", controller.ShowCreateContentForm)
-			contents.POST("/store", controller.CreateContent)
-			contents.GET("/settings", controller.ContentSettings)
-			contents.POST("/settings", controller.UpdateContentSettings)
+			contents.GET("", middleware.ContentAccess(models.ActionRead), controller.IndexContents)
+			contents.GET("/create", middleware.ContentAccess(models.ActionCreate), controller.ShowCreateContentForm)
+			contents.POST("/store", middleware.ContentAccess(models.ActionCreate), controller.CreateContent)
+			contents.GET("/settings", middleware.ContentAccess(models.ActionUpdate), controller.ContentSettings)
+			contents.POST("/settings", middleware.ContentAccess(models.ActionUpdate), controller.UpdateContentSettings)
 
-			contents.GET("/item/:id/edit", controller.ShowEditContentForm)
-			contents.POST("/item/:id/update", controller.UpdateContent)
-			contents.POST("/item/:id/delete", controller.DeleteContent)
-			contents.POST("/item/:id/status", controller.UpdateContentStatus)
+			contents.GET("/item/:id/edit", middleware.ContentAccess(models.ActionUpdate), controller.ShowEditContentForm)
+			contents.POST("/item/:id/update", middleware.ContentAccess(models.ActionUpdate), controller.UpdateContent)
+			contents.POST("/item/:id/delete", middleware.ContentAccess(models.ActionDelete), controller.DeleteContent)
+			contents.POST("/item/:id/status", middleware.ContentAccess(models.ActionUpdate), controller.UpdateContentStatus)
 
 			// called by the media modal (edit form)
-			contents.POST("/item/:id/images/upload", controller.ContentImageStore.UploadHandler)
-			contents.POST("/item/:id/images/order", controller.ContentImageStore.OrderHandler)
-			contents.POST("/item/:id/images/main", controller.ContentImageStore.MainHandler)
-			contents.POST("/item/:id/images/delete", controller.ContentImageStore.DeleteHandler)
+			contents.POST("/item/:id/images/upload", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.UploadHandler)
+			contents.POST("/item/:id/images/order", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.OrderHandler)
+			contents.POST("/item/:id/images/main", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.MainHandler)
+			contents.POST("/item/:id/images/delete", middleware.ContentAccess(models.ActionUpdate), controller.ContentImageStore.DeleteHandler)
 		}
 
 		// Sections of a page menu: /admin/pages/<slug>/section/<menu id>/...
 		sections := admin.Group("/pages/:slug/section/:id")
 		{
-			sections.GET("/items", controller.IndexSections)
-			sections.GET("/create", controller.ShowCreateSectionForm)
-			sections.POST("/store", controller.CreateSection)
-			sections.GET("/settings", controller.SectionSettings)
-			sections.POST("/settings", controller.UpdateSectionSettings)
+			sections.GET("/items", middleware.SectionAccess(models.ActionRead), controller.IndexSections)
+			sections.GET("/create", middleware.SectionAccess(models.ActionCreate), controller.ShowCreateSectionForm)
+			sections.POST("/store", middleware.SectionAccess(models.ActionCreate), controller.CreateSection)
+			sections.GET("/settings", middleware.SectionAccess(models.ActionUpdate), controller.SectionSettings)
+			sections.POST("/settings", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionSettings)
 
-			sections.GET("/item/:section_id/edit", controller.ShowEditSectionForm)
-			sections.POST("/item/:section_id/update", controller.UpdateSection)
-			sections.POST("/item/:section_id/delete", controller.DeleteSection)
-			sections.POST("/item/:section_id/status", controller.UpdateSectionStatus)
-			sections.POST("/item/:section_id/sort", controller.UpdateSectionSort)
+			sections.GET("/item/:section_id/edit", middleware.SectionAccess(models.ActionUpdate), controller.ShowEditSectionForm)
+			sections.POST("/item/:section_id/update", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSection)
+			sections.POST("/item/:section_id/delete", middleware.SectionAccess(models.ActionDelete), controller.DeleteSection)
+			sections.POST("/item/:section_id/status", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionStatus)
+			sections.POST("/item/:section_id/sort", middleware.SectionAccess(models.ActionUpdate), controller.UpdateSectionSort)
 
 			// called by the media modal
-			sections.POST("/item/:section_id/images/upload", controller.SectionImageStore.UploadHandler)
-			sections.POST("/item/:section_id/images/order", controller.SectionImageStore.OrderHandler)
-			sections.POST("/item/:section_id/images/main", controller.SectionImageStore.MainHandler)
-			sections.POST("/item/:section_id/images/delete", controller.SectionImageStore.DeleteHandler)
+			sections.POST("/item/:section_id/images/upload", middleware.SectionAccess(models.ActionUpdate), controller.SectionImageStore.UploadHandler)
+			sections.POST("/item/:section_id/images/order", middleware.SectionAccess(models.ActionUpdate), controller.SectionImageStore.OrderHandler)
+			sections.POST("/item/:section_id/images/main", middleware.SectionAccess(models.ActionUpdate), controller.SectionImageStore.MainHandler)
+			sections.POST("/item/:section_id/images/delete", middleware.SectionAccess(models.ActionUpdate), controller.SectionImageStore.DeleteHandler)
 		}
 	}
+}
+
+// registerAdminFallback sends every unknown /admin/... address to the dashboard. The guards of the admin group run
+// there: other IP addresses go to the main page and visitors without a login to the login page.
+func registerAdminFallback(r *gin.Engine) {
+	r.NoRoute(func(c *gin.Context) {
+		p := c.Request.URL.Path
+		if p == "/admin" || strings.HasPrefix(p, "/admin/") {
+			c.Redirect(http.StatusSeeOther, "/admin/")
+			return
+		}
+		middleware.NotFoundHandler()(c)
+	})
 }

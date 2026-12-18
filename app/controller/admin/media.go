@@ -311,3 +311,9 @@ var ContentImageStore = imageStore{
 	Add: models.AddContentImage, SetMain: models.SetMainContentImage,
 	Reorder: models.ReorderContentImages, Delete: models.DeleteContentImages,
 }
+
+var SettingImageStore = imageStore{
+	Dir: "settings", IDParam: "id", ModalKey: "settings",
+	Add: models.AddSettingImage, SetMain: models.SetMainSettingImage,
+	Reorder: models.ReorderSettingImages, Delete: models.DeleteSettingImages,
+}

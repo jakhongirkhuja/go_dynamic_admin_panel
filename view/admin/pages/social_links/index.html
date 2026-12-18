@@ -7,10 +7,10 @@
             <div class="content-header-left col-md-9 col-12 mb-2">
                 <div class="row breadcrumbs-top">
                     <div class="col-12">
-                        <h2 class="content-header-title float-left mb-0">Социальные сети</h2>
+                        <h2 class="content-header-title float-left mb-0">{{ t "Социальные сети" }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
                             </ol>
                         </div>
                     </div>
@@ -21,7 +21,7 @@
                 <div class="form-group breadcrum-right">
                     <a href="/admin/social-links/create" class="btn btn-primary pull-right waves-effect waves-light">
                         <i class="icon-plus-sign icon-white"></i>
-                        <span>Добавить</span>
+                        <span>{{ t "Добавить" }}</span>
                     </a>
                 </div>
             </div>
@@ -29,7 +29,7 @@
 
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
 
             <div class="row" id="table-hover-animation">
@@ -42,8 +42,8 @@
                                         <thead>
                                             <tr>
                                                 <th>ID</th>
-                                                <th>Название</th>
-                                                <th class="text-right">Действия</th>
+                                                <th>{{ t "Название" }}</th>
+                                                <th class="text-right">{{ t "Действия" }}</th>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -73,7 +73,7 @@
                                             </tr>
                                             {{ else }}
                                             <tr>
-                                                <td colspan="3" class="text-muted py-3">No social links found.</td>
+                                                <td colspan="3" class="text-muted py-3">{{ t "No social links found." }}</td>
                                             </tr>
                                             {{ end }}
                                         </tbody>
@@ -94,17 +94,17 @@
         <form id="deleteForm" method="POST">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalTitle">Подтвердите удаление</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+                    <h5 class="modal-title" id="deleteModalTitle">{{ t "Подтвердите удаление" }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ t `Close` }}">×</button>
                 </div>
 
                 <div class="modal-body">
-                    Вы действительно хотите удалить эту ссылку?
+                    {{ t "Вы действительно хотите удалить эту ссылку?" }}
                 </div>
 
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Назад</button>
-                    <button type="submit" class="btn btn-danger">Удалить</button>
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">{{ t "Назад" }}</button>
+                    <button type="submit" class="btn btn-danger">{{ t "Удалить" }}</button>
                 </div>
             </div>
         </form>

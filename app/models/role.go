@@ -152,3 +152,71 @@ func grantAdminMenuTx(tx *sql.Tx, menuID int64) error {
 	`, menuID)
 	return err
 }
+
+// Action is one of the four rights of a role in a menu.
+type Action int
+
+const (
+	ActionRead Action = iota
+	ActionCreate
+	ActionUpdate
+	ActionDelete
+)
+
+// Allows reports whether the permission contains the action.
+func (p Permission) Allows(a Action) bool {
+	switch a {
+	case ActionRead:
+		return p.Read
+	case ActionCreate:
+		return p.Create
+	case ActionUpdate:
+		return p.Update
+	case ActionDelete:
+		return p.Delete
+	}
+	return false
+}
+
+// GetMenuPermission is what the role may do in one menu (nothing when no row exists).
+func GetMenuPermission(roleID, menuID int64) (Permission, error) {
+	var p Permission
+	err := config.DB.QueryRow(`
+		SELECT can_read, can_create, can_update, can_delete
+		FROM role_menu_permissions WHERE role_id = $1 AND menu_id = $2`, roleID, menuID).
+		Scan(&p.Read, &p.Create, &p.Update, &p.Delete)
+	if err == sql.ErrNoRows {
+		return Permission{}, nil
+	}
+	return p, err
+}
+
+// MenuIDBySlug is the menu that owns a content category (the menu with the same slug); 0 when there is none.
+func MenuIDBySlug(slug string) int64 {
+	var id int64
+	if err := config.DB.QueryRow(`SELECT id FROM menus WHERE slug = $1 ORDER BY id LIMIT 1`, slug).Scan(&id); err != nil {
+		return 0
+	}
+	return id
+}
+
+// SectionMenuID is the menu a page section belongs to; 0 when the section does not exist.
+func SectionMenuID(sectionID int64) int64 {
+	var id int64
+	if err := config.DB.QueryRow(`SELECT menu_id FROM page_sections WHERE id = $1`, sectionID).Scan(&id); err != nil {
+		return 0
+	}
+	return id
+}
+
+// FilterMenusByRead keeps the menus the role may read, and the parents of such menus.
+func FilterMenusByRead(tree []Menu, perms map[int64]Permission) []Menu {
+	out := []Menu{}
+	for _, m := range tree {
+		m.Children = FilterMenusByRead(m.Children, perms)
+		if perms[m.ID].Read || len(m.Children) > 0 {
+			out = append(out, m)
+		}
+	}
+	return out
+}

@@ -1,5 +1,6 @@
 {{ define "content" }}
 {{ $base := .Base }}
+{{ $can := .can }}
 {{ $showKey := .ShowKey }}
 <div class="app-content content">
     <div class="content-overlay"></div>
@@ -12,7 +13,7 @@
                         <h2 class="content-header-title float-left mb-0">{{ .Category }}</h2>
                         <div class="breadcrumb-wrapper col-12">
                             <ol class="breadcrumb">
-                                <li class="breadcrumb-item"><a href="/admin">Главная</a></li>
+                                <li class="breadcrumb-item"><a href="/admin">{{ t "Главная" }}</a></li>
                             </ol>
                         </div>
                     </div>
@@ -21,37 +22,41 @@
 
             <div class="col-md-4 col-12 mb-2">
                 <form action="{{ $base }}" method="GET">
-                    <input type="text" class="form-control round" placeholder="Поиск" name="s" value="{{ .Search }}">
+                    <input type="text" class="form-control round" placeholder="{{ t `Поиск` }}" name="s" value="{{ .Search }}">
                 </form>
             </div>
 
             <div class="content-header-right text-md-right col-md-4 col-12 d-md-block">
                 <div class="form-group breadcrum-right">
+                    {{ if $can.Create }}
                     <a href="{{ $base }}/create" class="btn btn-primary pull-right waves-effect waves-light">
                         <i class="feather icon-plus icon-white"></i>
-                        <span>Добавить</span>
+                        <span>{{ t "Добавить" }}</span>
                     </a>
+                    {{ end }}
+                    {{ if $can.Update }}
                     <a href="{{ $base }}/settings"
                         class="btn btn-outline-primary pull-right waves-effect waves-light mr-2">
                         <i class="feather icon-settings icon-white"></i>
-                        <span>Настройки</span>
+                        <span>{{ t "Настройки" }}</span>
                     </a>
+                    {{ end }}
                 </div>
             </div>
         </div>
 
         <div class="content-body">
             {{ if .Error }}
-            <div class="alert alert-danger">{{ .Error }}</div>
+            <div class="alert alert-danger">{{ t .Error }}</div>
             {{ end }}
 
             <div class="row" id="table-hover-animation">
                 <table class="table data-list-view dataTable">
                     <thead>
                         <tr>
-                            <th scope="col">Nomi</th>
+                            <th scope="col">{{ t "Nomi" }}</th>
                             {{ if $showKey }}
-                            <th scope="col">Kalit</th>
+                            <th scope="col">{{ t "Kalit" }}</th>
                             {{ end }}
                             <th scope="col" class="action-col"></th>
                         </tr>
@@ -61,12 +66,13 @@
                         <tr>
                             <td>
                                 {{ $title := SectionValue .Data "title" }}
-                                {{ if $title }}{{ $title }}{{ else }}No translation found{{ end }}
+                                {{ if $title }}{{ $title }}{{ else }}{{ t "No translation found" }}{{ end }}
                             </td>
                             {{ if $showKey }}
                             <td><code>{{ SectionValue .Data "key" }}</code></td>
                             {{ end }}
                             <td class="fx align-items-center">
+                                {{ if $can.Update }}
                                 <a href="{{ $base }}/item/{{ .ID }}/edit" class="btn btn-small btn-info mr-1">
                                     <i class="feather icon-edit icon-white"></i>
                                 </a>
@@ -75,15 +81,18 @@
                                         id="customSwitch{{ .ID }}" data-id="{{ .ID }}" {{ if .Status }}checked{{ end }}>
                                     <label class="custom-control-label" for="customSwitch{{ .ID }}"></label>
                                 </div>
+                                {{ end }}
+                                {{ if $can.Delete }}
                                 <a href="#" class="btn btn-small btn-danger ml-2 delete-btn"
                                     data-url="{{ $base }}/item/{{ .ID }}/delete">
                                     <i class="feather icon-trash icon-white"></i>
                                 </a>
+                                {{ end }}
                             </td>
                         </tr>
                         {{ else }}
                         <tr>
-                            <td colspan="3" class="text-muted py-3">No content found.</td>
+                            <td colspan="3" class="text-muted py-3">{{ t "No content found." }}</td>
                         </tr>
                         {{ end }}
                     </tbody>
@@ -101,15 +110,15 @@
         <form id="deleteForm" method="POST">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="deleteModalTitle">Подтвердите удаление</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">×</button>
+                    <h5 class="modal-title" id="deleteModalTitle">{{ t "Подтвердите удаление" }}</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="{{ t `Close` }}">×</button>
                 </div>
                 <div class="modal-body">
-                    Вы действительно хотите удалить эту запись?
+                    {{ t "Вы действительно хотите удалить эту запись?" }}
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">Назад</button>
-                    <button type="submit" class="btn btn-danger">Удалить</button>
+                    <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">{{ t "Назад" }}</button>
+                    <button type="submit" class="btn btn-danger">{{ t "Удалить" }}</button>
                 </div>
             </div>
         </form>

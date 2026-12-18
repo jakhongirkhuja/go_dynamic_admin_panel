@@ -1,30 +1,30 @@
 {{ define "content" }}
-<h1>Create New Post</h1>
+<h1>{{ t "Create New Post" }}</h1>
 
 {{ if .Error }}
-<p style="color: red;">{{ .Error }}</p>
+<p style="color: red;">{{ t .Error }}</p>
 {{ end }}
 
 <form action="{{ .Action }}" method="POST">
     <div>
-        <label for="title">Title:</label><br>
+        <label for="title">{{ t "Title:" }}</label><br>
         <input type="text" id="title" name="title" value="{{ .Post.Title }}" required>
     </div>
     <div style="margin-top: 12px;">
-        <label for="date">Date:</label><br>
+        <label for="date">{{ t "Date:" }}</label><br>
         <input type="date" id="date" name="date" value="{{ .Post.Date }}">
     </div>
     <div style="margin-top: 12px;">
-        <label for="summary">Summary:</label><br>
+        <label for="summary">{{ t "Summary:" }}</label><br>
         <textarea id="summary" name="summary" rows="3" cols="50">{{ .Post.Summary }}</textarea>
     </div>
     <div style="margin-top: 12px;">
-        <label for="content">Content:</label><br>
+        <label for="content">{{ t "Content:" }}</label><br>
         <textarea id="content" name="content" rows="6" cols="50" required>{{ .Post.Content }}</textarea>
     </div>
     <div style="margin-top: 12px;">
-        <button type="submit">Save Post</button>
-        <a href="/admin/posts">Cancel</a>
+        <button type="submit">{{ t "Save Post" }}</button>
+        <a href="/admin/posts">{{ t "Cancel" }}</a>
     </div>
 </form>
 {{ end }}
